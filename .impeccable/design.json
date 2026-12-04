@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "name": "Besa's Dusk Conservatory",
+  "source": "besa-garden.html",
+  "direction": {
+    "thesis": "A private visit to a rain-dark conservatory after dusk.",
+    "materials": ["smoked glass", "greenhouse metal", "living flowers"],
+    "principles": [
+      "Keep the experience intimate and recipient-specific.",
+      "Let vivid point-line flowers own the visual focus.",
+      "Use glass as a quiet framing material, not a generic card effect.",
+      "Do not invent personal memories or traits."
+    ]
+  },
+  "typography": {
+    "display": {
+      "family": "GFS Didot",
+      "weight": 400,
+      "source": "assets/fonts/GFSDidot-Regular.ttf"
+    },
+    "ui": {
+      "family": "Avenir Next, Avenir, Segoe UI, sans-serif",
+      "weights": [400, 600]
+    },
+    "scaleRem": {
+      "-1": 0.8,
+      "0": 1,
+      "1": 1.25,
+      "2": 1.563,
+      "3": 1.953,
+      "4": 2.441,
+      "5": 3.052,
+      "6": 3.815
+    }
+  },
+  "color": {
+    "garden": "#071915",
+    "ink": "#f0f3e7",
+    "inkSoft": "#d3e2d8",
+    "inkMuted": "#a9c1b4",
+    "accent": "#f0c796",
+    "accentInk": "#14251e",
+    "focus": "#ffe2af",
+    "line": "rgba(205, 235, 217, 0.34)"
+  },
+  "spacingRem": {
+    "1": 0.25,
+    "2": 0.5,
+    "3": 0.75,
+    "4": 1,
+    "6": 1.5,
+    "8": 2,
+    "12": 3
+  },
+  "shape": {
+    "radiusPx": 2,
+    "border": "fine translucent hairline"
+  },
+  "surfaces": {
+    "glass": "dark translucent green with a pale edge and inset highlight; no backdrop blur over the moving phone canvas",
+    "letter": "soft botanical paper with dark green text"
+  },
+  "copy": {
+    "voice": "First-person, plainspoken, affectionate, and grounded in the creator's many projects for Besa.",
+    "journey": "A dedicated first-load entry opens into six connected flower notes, a gathered bouquet, and one conversational love letter.",
+    "guardrail": "Do not invent shared memories or claims about Besa."
+  },
+  "motion": {
+    "fastMs": 120,
+    "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "reducedMotion": "Respect prefers-reduced-motion for the opening mark and garden motion; retain a manual pause control.",
+    "opening": "Keep the first-load screen until the first flower geometry is ready; never show fake percentage progress.",
+    "phoneFrameRate": 45,
+    "phonePixelRatio": 1.25,
+    "geometry": "Build scenes in a Web Worker with reduced point sampling on phones; stop rendering while paused or hidden."
+  },
+  "layout": {
+    "minimumWidthPx": 320,
+    "priority": "phone-first",
+    "safeAreaInsets": true,
+    "minimumControlHeightPx": 44
+  }
+}
