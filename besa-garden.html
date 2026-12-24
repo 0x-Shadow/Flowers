@@ -3674,10 +3674,42 @@ if (savedPlace) {
 // ============================================================================
 // Nothing plays before her first tap. The mute button is always visible, and
 // her choice is remembered.
-const AMBIENCE_LEVEL = 0.32;
+const AMBIENCE_LEVEL = 0.8;
 let audioCtx = null;
 let ambienceMaster = null;
+let musicBus = null;
+let musicTimer = null;
+let nextBarTime = 0;
+let barIndex = 0;
 let soundOn = false;
+
+// A slow piece of music in A minor, played on a soft music-box tone, with a
+// long reverb behind it and a breath of night air under it.
+const MUSIC_BEAT = 60 / 54;
+const MUSIC_BARS = [
+  { bass: 110.0, notes: [220.0, 261.63, 329.63, 493.88] },   // Am9
+  { bass: 87.31, notes: [174.61, 220.0, 261.63, 329.63] },   // Fmaj7
+  { bass: 130.81, notes: [261.63, 329.63, 392.0, 493.88] },  // Cmaj7
+  { bass: 98.0, notes: [196.0, 246.94, 293.66, 329.63] }     // G6
+];
+const MUSIC_STEPS = [0, 0.75, 1.5, 2.25, 3.0];
+const MUSIC_ORDER = [0, 1, 2, 3, 2];
+
+function makeReverb(ctx, seconds = 3.4) {
+  const rate = ctx.sampleRate;
+  const len = Math.floor(rate * seconds);
+  const buf = ctx.createBuffer(2, len, rate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    for (let i = 0; i < len; i++) {
+      const t = i / len;
+      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 2.7);
+    }
+  }
+  const conv = ctx.createConvolver();
+  conv.buffer = buf;
+  return conv;
+}
 
 function buildAmbience() {
   const ctx = audioCtx;
@@ -3685,11 +3717,23 @@ function buildAmbience() {
   master.gain.value = 0.0001;
   const soft = ctx.createDynamicsCompressor();
   soft.threshold.value = -20;
-  soft.ratio.value = 3;
+  soft.ratio.value = 2.5;
+  soft.attack.value = 0.02;
+  soft.release.value = 0.35;
   master.connect(soft).connect(ctx.destination);
 
-  // Wind: brown noise in a loop with a crossfaded seam, opened and closed by a
-  // very slow filter sweep so it breathes instead of hissing.
+  // The notes go both straight out and into the reverb.
+  const bus = ctx.createGain();
+  bus.gain.value = 1;
+  bus.connect(master);
+  const space = makeReverb(ctx);
+  const wet = ctx.createGain();
+  wet.gain.value = 0.85;
+  bus.connect(space).connect(wet).connect(master);
+  musicBus = bus;
+
+  // Night air under the music: brown noise in a loop with a crossfaded seam,
+  // opened and closed by a very slow filter sweep. Very quiet.
   const rate = ctx.sampleRate;
   const loopLen = Math.floor(rate * 4);
   const fade = Math.floor(rate * 0.6);
@@ -3710,44 +3754,78 @@ function buildAmbience() {
   wind.loop = true;
   const air = ctx.createBiquadFilter();
   air.type = 'lowpass';
-  air.frequency.value = 520;
-  air.Q.value = 0.7;
+  air.frequency.value = 430;
+  air.Q.value = 0.6;
   const airGain = ctx.createGain();
-  airGain.gain.value = 0.5;
+  airGain.gain.value = 0.16;
   wind.connect(air).connect(airGain).connect(master);
   const breathe = ctx.createOscillator();
-  breathe.frequency.value = 0.043;
+  breathe.frequency.value = 0.037;
   const breatheDepth = ctx.createGain();
-  breatheDepth.gain.value = 240;
+  breatheDepth.gain.value = 170;
   breathe.connect(breatheDepth).connect(air.frequency);
   wind.start();
   breathe.start();
 
-  // A low pad of four voices, each swelling at its own slow rate.
-  const pad = ctx.createGain();
-  pad.gain.value = 0.11;
-  const padFilter = ctx.createBiquadFilter();
-  padFilter.type = 'lowpass';
-  padFilter.frequency.value = 820;
-  pad.connect(padFilter).connect(master);
-  [110, 164.81, 220, 277.18].forEach((f, i) => {
-    const osc = ctx.createOscillator();
-    osc.type = i % 2 ? 'sine' : 'triangle';
-    osc.frequency.value = f;
-    osc.detune.value = (i - 1.5) * 5;
-    const voice = ctx.createGain();
-    voice.gain.value = i === 0 ? 0.34 : 0.15;
-    osc.connect(voice).connect(pad);
-    const swell = ctx.createOscillator();
-    swell.frequency.value = 0.029 + i * 0.016;
-    const swellDepth = ctx.createGain();
-    swellDepth.gain.value = 0.085;
-    swell.connect(swellDepth).connect(voice.gain);
-    osc.start();
-    swell.start();
-  });
-
   return master;
+}
+
+// One soft note: a music-box / felt piano timbre. Fast touch, long tail, the
+// brightness falling away as it fades.
+function playNote(freq, at, level, decay) {
+  if (!audioCtx || !musicBus) return;
+  const ctx = audioCtx;
+  const body = ctx.createGain();
+  const tone = ctx.createBiquadFilter();
+  tone.type = 'lowpass';
+  tone.Q.value = 0.35;
+  tone.frequency.setValueAtTime(Math.min(6400, freq * 11), at);
+  tone.frequency.exponentialRampToValueAtTime(Math.max(360, freq * 2.6), at + Math.max(0.35, decay * 0.7));
+  const fundamental = ctx.createOscillator();
+  fundamental.type = 'sine';
+  fundamental.frequency.value = freq;
+  const shimmer = ctx.createOscillator();
+  shimmer.type = 'sine';
+  shimmer.frequency.value = freq * 2.003;
+  const shimmerGain = ctx.createGain();
+  shimmerGain.gain.value = 0.2;
+  const bell = ctx.createOscillator();
+  bell.type = 'triangle';
+  bell.frequency.value = freq * 3.002;
+  const bellGain = ctx.createGain();
+  bellGain.gain.value = 0.05;
+  fundamental.connect(body);
+  shimmer.connect(shimmerGain).connect(body);
+  bell.connect(bellGain).connect(body);
+  body.connect(tone).connect(musicBus);
+  body.gain.setValueAtTime(0.0001, at);
+  body.gain.exponentialRampToValueAtTime(Math.max(0.0002, level), at + 0.022);
+  body.gain.exponentialRampToValueAtTime(0.0001, at + decay);
+  [fundamental, shimmer, bell].forEach(osc => { osc.start(at); osc.stop(at + decay + 0.08); });
+}
+
+function scheduleBar(at) {
+  const bar = MUSIC_BARS[barIndex % MUSIC_BARS.length];
+  playNote(bar.bass, at, 0.14, 3.8);
+  MUSIC_ORDER.forEach((step, i) => {
+    const when = at + MUSIC_STEPS[i] * MUSIC_BEAT + (Math.random() - 0.5) * 0.045;
+    playNote(bar.notes[step], Math.max(at, when), 0.095 + Math.random() * 0.03, 1.9 + Math.random() * 0.6);
+  });
+  // Now and then a high note floats over the chord.
+  if (barIndex % 2 === 0) {
+    playNote(bar.notes[3] * 2, at + 3.5 * MUSIC_BEAT, 0.055, 2.8);
+  }
+  barIndex++;
+}
+
+function pumpMusic() {
+  if (!audioCtx || !soundOn) return;
+  const now = audioCtx.currentTime;
+  if (!nextBarTime || nextBarTime < now - 0.4) nextBarTime = now + 0.12;
+  while (nextBarTime < now + 1.6) {
+    scheduleBar(nextBarTime);
+    nextBarTime += MUSIC_BEAT * 4;
+  }
 }
 
 function startAmbience() {
@@ -3763,8 +3841,13 @@ function startAmbience() {
     const now = audioCtx.currentTime;
     ambienceMaster.gain.cancelScheduledValues(now);
     ambienceMaster.gain.setValueAtTime(Math.max(0.0001, ambienceMaster.gain.value), now);
-    ambienceMaster.gain.linearRampToValueAtTime(AMBIENCE_LEVEL, now + 3.4);
+    ambienceMaster.gain.linearRampToValueAtTime(AMBIENCE_LEVEL, now + 3.2);
     soundOn = true;
+    // The music starts from the top of the progression, a little after the
+    // swell, so the first chord arrives with the garden.
+    nextBarTime = now + 1.6;
+    pumpMusic();
+    if (!musicTimer) musicTimer = window.setInterval(pumpMusic, 420);
   } catch (error) {
     soundOn = false;
   }
@@ -3779,6 +3862,10 @@ function stopAmbience() {
     ambienceMaster.gain.linearRampToValueAtTime(0.0001, now + 0.8);
   }
   soundOn = false;
+  if (musicTimer) {
+    window.clearInterval(musicTimer);
+    musicTimer = null;
+  }
   updateSoundControl();
 }
 
@@ -3789,24 +3876,12 @@ function updateSoundControl() {
     : 'Ο ήχος του κήπου είναι κλειστός. Πάτησε για ήχο');
 }
 
-// Small bells for the moments that matter. They pass through the same master
-// gain, so muting the garden mutes them too.
+// Small bells for the moments that matter. They are the same music-box tone,
+// so they belong to the music, and the mute button silences them too.
 function playChime(notes, level = 0.16) {
-  if (!soundOn || !audioCtx || !ambienceMaster) return;
+  if (!soundOn || !audioCtx || !musicBus) return;
   const now = audioCtx.currentTime;
-  notes.forEach((f, i) => {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    const at = now + i * 0.14;
-    osc.type = 'sine';
-    osc.frequency.value = f;
-    gain.gain.setValueAtTime(0.0001, at);
-    gain.gain.exponentialRampToValueAtTime(level, at + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + 1.3);
-    osc.connect(gain).connect(ambienceMaster);
-    osc.start(at);
-    osc.stop(at + 1.4);
-  });
+  notes.forEach((f, i) => playNote(f, now + i * 0.16, level, 2.4));
 }
 
 soundToggleEl.addEventListener('click', () => {
@@ -3943,8 +4018,9 @@ secretTulipBtn.addEventListener('click', () => {
   }
 });
 
-// "Λήψη εικόνας": a keepsake portrait of the bouquet, drawn from the live
-// stage in the same task so the (non-preserved) WebGL buffer is still valid.
+// "Κράτησε ένα κομμάτι του κήπου": a keepsake card of the bloom she is looking
+// at, drawn from the live stage in the same task so the (non-preserved) WebGL
+// buffer is still valid.
 function saveFlowerSnapshot() {
   if (saveFlowerBtn.disabled) return;
   saveFlowerBtn.disabled = true;
@@ -3956,52 +4032,142 @@ function saveFlowerSnapshot() {
     last = savedLast;
     try { if (WEBGL_OK && !contextLost) gl.finish(); } catch (error) { /* drawing is queued regardless */ }
 
+    const OUT_W = 1080;
+    const OUT_H = 1350;
+    const ART_H = 980;
     const out = document.createElement('canvas');
-    out.width = 1080;
-    out.height = 1350;
+    out.width = OUT_W;
+    out.height = OUT_H;
     const ctx = out.getContext('2d');
+    try { ctx.imageSmoothingQuality = 'high'; } catch (error) { /* older canvas */ }
 
-    const sky = ctx.createLinearGradient(0, 0, 0, out.height);
-    sky.addColorStop(0, '#20131c');
-    sky.addColorStop(0.55, '#140d13');
+    const sky = ctx.createLinearGradient(0, 0, 0, OUT_H);
+    sky.addColorStop(0, '#1d1119');
+    sky.addColorStop(0.52, '#150e14');
     sky.addColorStop(1, '#0a060b');
     ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.fillRect(0, 0, OUT_W, OUT_H);
 
+    // A warm halo behind the bloom, the same dusk light as the garden.
     const tint = FLOWER_TINTS[currentFlower] || FLOWER_TINTS.lily;
+    const halo = ctx.createRadialGradient(OUT_W / 2, ART_H * 0.42, 0, OUT_W / 2, ART_H * 0.42, OUT_W * 0.72);
+    halo.addColorStop(0, tint);
+    halo.addColorStop(0.46, 'rgba(120, 70, 92, 0.2)');
+    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.save();
-    ctx.globalAlpha = 0.5;
-    const glow = ctx.createRadialGradient(out.width / 2, out.height * 0.34, 0, out.width / 2, out.height * 0.34, out.width * 0.78);
-    glow.addColorStop(0, tint);
-    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.globalAlpha = 0.4;
+    ctx.fillStyle = halo;
+    ctx.fillRect(0, 0, OUT_W, OUT_H);
     ctx.restore();
 
     const useFallback = (contextLost || !WEBGL_OK) && fallbackImg && !fallbackImg.hidden && fallbackImg.complete && fallbackImg.naturalWidth;
     const src = useFallback ? fallbackImg : cv;
-    const sw = useFallback ? fallbackImg.naturalWidth : cv.width;
-    const sh = useFallback ? fallbackImg.naturalHeight : cv.height;
-    const cover = Math.max(out.width / sw, out.height / sh);
-    ctx.drawImage(src, (out.width - sw * cover) / 2, (out.height - sh * cover) / 2, sw * cover, sh * cover);
-    if (WEBGL_OK) ctx.drawImage(fx, 0, 0, out.width, out.height);
+    const srcW = useFallback ? fallbackImg.naturalWidth : cv.width;
+    const srcH = useFallback ? fallbackImg.naturalHeight : cv.height;
+    const k = srcW / W;
 
-    const shade = ctx.createLinearGradient(0, out.height * 0.68, 0, out.height);
+    // The card keeps only the part of the stage where the bloom actually is,
+    // found from the drawn pixels: no petal is cut and the flower fills the
+    // frame instead of floating small in empty sky.
+    let crop = { x: 0, y: 0, w: W, h: H };
+    try {
+      const probeW = 140;
+      const probeH = Math.max(1, Math.round((probeW * crop.h) / crop.w));
+      const probe = document.createElement('canvas');
+      probe.width = probeW;
+      probe.height = probeH;
+      const pctx = probe.getContext('2d', { willReadFrequently: true });
+      pctx.drawImage(src, crop.x * k, crop.y * (srcH / H), crop.w * k, crop.h * (srcH / H), 0, 0, probeW, probeH);
+      const pixels = pctx.getImageData(0, 0, probeW, probeH).data;
+      let minX = probeW, maxX = -1, minY = probeH, maxY = -1;
+      for (let y = 0; y < probeH; y++) {
+        for (let x = 0; x < probeW; x++) {
+          if (pixels[(y * probeW + x) * 4 + 3] > 6) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (maxX > minX && maxY > minY) {
+        const padX = probeW * 0.09;
+        const padY = probeH * 0.07;
+        const fx0 = Math.max(0, minX - padX) / probeW;
+        const fx1 = Math.min(probeW, maxX + 1 + padX) / probeW;
+        const fy0 = Math.max(0, minY - padY) / probeH;
+        const fy1 = Math.min(probeH, maxY + 1 + padY) / probeH;
+        crop = {
+          x: crop.x + crop.w * fx0,
+          y: crop.y + crop.h * fy0,
+          w: crop.w * (fx1 - fx0),
+          h: crop.h * (fy1 - fy0)
+        };
+      }
+    } catch (error) { /* keep the geometry box */ }
+
+    const fit = Math.min((OUT_W * 0.9) / crop.w, (ART_H * 0.88) / crop.h);
+    const dw = crop.w * fit;
+    const dh = crop.h * fit;
+    const dx = (OUT_W - dw) / 2;
+    // The stems stand on the words instead of floating in the middle.
+    const dy = ART_H * 0.985 - dh;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, OUT_W, ART_H);
+    ctx.clip();
+    ctx.drawImage(src, crop.x * k, crop.y * (srcH / H), crop.w * k, crop.h * (srcH / H), dx, dy, dw, dh);
+    if (WEBGL_OK && !useFallback) {
+      ctx.drawImage(fx, crop.x * k, crop.y * (srcH / H), crop.w * k, crop.h * (srcH / H), dx, dy, dw, dh);
+    }
+    ctx.restore();
+
+    // The stem melts into the dark under the words.
+    const shade = ctx.createLinearGradient(0, ART_H - 280, 0, ART_H + 70);
     shade.addColorStop(0, 'rgba(10, 6, 11, 0)');
-    shade.addColorStop(1, 'rgba(10, 6, 11, 0.62)');
+    shade.addColorStop(0.72, 'rgba(10, 6, 11, 0.72)');
+    shade.addColorStop(1, 'rgba(10, 6, 11, 0.98)');
     ctx.fillStyle = shade;
-    ctx.fillRect(0, out.height * 0.68, out.width, out.height * 0.32);
+    ctx.fillRect(0, ART_H - 280, OUT_W, 400);
+
+    // Soft corners, like the vignette on the stage.
+    const vig = ctx.createRadialGradient(OUT_W / 2, OUT_H * 0.42, OUT_W * 0.34, OUT_W / 2, OUT_H * 0.42, OUT_W * 0.92);
+    vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vig.addColorStop(1, 'rgba(0, 0, 0, 0.46)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, OUT_W, OUT_H);
+
+    // The words, centred under the flower.
+    const meta = FLOWER_META[currentFlower];
+    const mid = OUT_W / 2;
+    ctx.textAlign = 'center';
+    try { ctx.letterSpacing = '5px'; } catch (error) { /* older canvas */ }
+    ctx.font = '700 21px "Avenir Next", Avenir, "Segoe UI", sans-serif';
+    ctx.fillStyle = 'rgba(251, 241, 230, 0.6)';
+    ctx.fillText(meta ? meta.label.toUpperCase() : '', mid, 1024);
+
+    try { ctx.letterSpacing = '0px'; } catch (error) { /* older canvas */ }
+    ctx.font = '400 88px "GFS Didot", Georgia, serif';
+    ctx.fillStyle = '#fbf1e6';
+    ctx.fillText('Για την Μπέσα', mid, 1112);
 
     ctx.fillStyle = 'rgba(220, 174, 118, 0.8)';
-    ctx.fillRect(out.width / 2 - 52, out.height - 196, 104, 1.5);
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#fbf1e6';
-    ctx.font = '400 74px "GFS Didot", Georgia, serif';
-    ctx.fillText('Για την Μπέσα', out.width / 2, out.height - 118);
-    ctx.fillStyle = 'rgba(220, 174, 118, 0.92)';
-    ctx.font = '700 25px "Avenir Next", Avenir, "Segoe UI", sans-serif';
-    try { ctx.letterSpacing = '7px'; } catch (error) { /* older canvas */ }
-    ctx.fillText('ΕΝΑΣ ΚΗΠΟΣ ΣΤΟ ΣΟΥΡΟΥΠΟ', out.width / 2, out.height - 72);
+    ctx.fillRect(mid - 66, 1144, 132, 1.6);
+
+    try { ctx.letterSpacing = '6px'; } catch (error) { /* older canvas */ }
+    ctx.font = '700 19px "Avenir Next", Avenir, "Segoe UI", sans-serif';
+    ctx.fillStyle = 'rgba(220, 174, 118, 0.94)';
+    ctx.fillText('ΕΝΑΣ ΚΗΠΟΣ ΣΤΟ ΣΟΥΡΟΥΠΟ', mid, 1188);
+
+    try { ctx.letterSpacing = '0px'; } catch (error) { /* older canvas */ }
+    ctx.font = '400 38px "GFS Didot", Georgia, serif';
+    ctx.fillStyle = 'rgba(251, 241, 230, 0.84)';
+    ctx.fillText('Αυτός ο κήπος θα είναι πάντα δικός σου.', mid, 1262);
+
+    // A thin gold frame, like the letter's inner border.
+    ctx.strokeStyle = 'rgba(220, 174, 118, 0.28)';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(34, 34, OUT_W - 68, OUT_H - 68);
 
     out.toBlob(blob => {
       saveFlowerBtn.disabled = false;
