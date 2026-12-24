@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#071915">
-<meta name="description" content="A small, living flower garden made for Besa.">
-<title>For Besa, with love</title>
+<meta name="theme-color" content="#140c13">
+<meta name="description" content="A small garden at dusk, grown for Besa.">
+<title>For Besa</title>
 <style>
   @font-face {
     font-family: "GFS Didot";
@@ -14,40 +14,37 @@
     font-weight: 400;
     font-display: swap;
   }
+
+  @property --flower-tint {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #d99aab;
+  }
+
   :root {
     color-scheme: dark;
-    --font-display: "GFS Didot", Georgia, serif;
-    --font-ui: "Avenir Next", Avenir, "Segoe UI", sans-serif;
-    --step--1: 0.8rem;
-    --step-0: 1rem;
-    --step-1: 1.25rem;
-    --step-2: 1.563rem;
-    --step-3: 1.953rem;
-    --step-4: 2.441rem;
-    --step-5: 3.052rem;
-    --step-6: 3.815rem;
-    --space-1: 0.25rem;
-    --space-2: 0.5rem;
-    --space-3: 0.75rem;
-    --space-4: 1rem;
-    --space-6: 1.5rem;
-    --space-8: 2rem;
-    --space-12: 3rem;
-    --garden: #071915;
-    --ink: #f0f3e7;
-    --ink-soft: #d3e2d8;
-    --ink-muted: #a9c1b4;
-    --line: rgba(205, 235, 217, 0.34);
-    --accent: #f0c796;
-    --accent-ink: #14251e;
-    --focus: #ffe2af;
-    --radius: 2px;
-    --ease: cubic-bezier(0.16, 1, 0.3, 1);
-    --dur-fast: 120ms;
-    --z-canvas: 1;
-    --z-frame: 2;
-    --z-effects: 3;
-    --z-content: 4;
+    --display: "GFS Didot", Georgia, "Times New Roman", serif;
+    --ui: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+    --ink: #2b1a20;
+    --ink-soft: #5b434a;
+    --ink-faint: rgba(43, 26, 32, 0.52);
+    --cream: #fbf1e6;
+    --cream-deep: #f0dfcd;
+    --cream-soft: rgba(251, 241, 230, 0.78);
+    --cream-faint: rgba(251, 241, 230, 0.5);
+    --gold: #dcae76;
+    --gold-deep: #a1713c;
+    --focus: #ffe6bd;
+    --flower-tint: #d99aab;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --flower-lift: -9vh;
+    --flower-drift: 0px;
+    --flower-scale: 0.94;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    transition: --flower-tint 900ms ease;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -55,297 +52,853 @@
     width: 100%;
     min-width: 320px;
     height: 100%;
-    min-height: 100%;
     margin: 0;
     overflow: hidden;
-    background: var(--garden);
-    color: var(--ink);
-    font-family: var(--font-ui);
+    background: #120b11;
+    color: var(--cream);
+    font-family: var(--ui);
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+  }
+  body {
+    position: relative;
+    height: 100svh;
+    height: 100dvh;
+  }
+  canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  button {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
     touch-action: manipulation;
   }
-  body { height: 100svh; height: 100dvh; position: relative; }
-  body::before, body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
+  button:focus-visible, [tabindex]:focus-visible, dialog:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+    border-radius: 4px;
   }
-  body::before {
+  button:disabled { cursor: default; }
+
+  /* ---------- The dusk stage ---------- */
+  #garden {
+    position: fixed;
     z-index: 0;
-    background:
-      radial-gradient(ellipse at 49% 47%, rgba(147, 195, 154, 0.18), transparent 31%),
-      radial-gradient(ellipse at 14% 82%, rgba(48, 103, 76, 0.35), transparent 37%),
-      radial-gradient(ellipse at 90% 25%, rgba(76, 119, 111, 0.18), transparent 33%),
-      linear-gradient(155deg, #102720 0%, var(--garden) 54%, #06120f 100%);
-  }
-  body::after {
-    z-index: var(--z-frame);
-    inset: max(var(--space-3), env(safe-area-inset-top)) max(var(--space-3), env(safe-area-inset-right)) max(var(--space-3), env(safe-area-inset-bottom)) max(var(--space-3), env(safe-area-inset-left));
-    border: 1px solid rgba(201, 231, 210, 0.2);
-    box-shadow: inset 0 1px 0 rgba(239, 248, 229, 0.08);
-  }
-  canvas {
-    position: fixed;
     inset: 0;
-    z-index: var(--z-canvas);
-    display: block;
-    width: 100%;
-    height: 100%;
-    touch-action: none;
-  }
-  #fx { z-index: var(--z-effects); pointer-events: none; }
-  #glasshouse-frame {
-    position: fixed;
-    z-index: var(--z-frame);
-    inset: max(var(--space-3), env(safe-area-inset-top)) max(var(--space-3), env(safe-area-inset-right)) max(var(--space-3), env(safe-area-inset-bottom)) max(var(--space-3), env(safe-area-inset-left));
     overflow: hidden;
-    pointer-events: none;
+    isolation: isolate;
+    background:
+      radial-gradient(115% 70% at 50% 24%, rgba(96, 55, 63, 0.5), transparent 62%),
+      linear-gradient(180deg, #1c1119 0%, #140d13 46%, #0a060b 100%);
   }
-  #glasshouse-frame::before, #glasshouse-frame::after {
-    content: "";
+  #glow {
     position: absolute;
-    background: linear-gradient(90deg, transparent, rgba(214, 240, 218, 0.18), transparent);
-  }
-  #glasshouse-frame::before {
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 1px;
-  }
-  #glasshouse-frame::after {
-    right: 0;
-    bottom: 34%;
-    left: 0;
-    height: 1px;
-  }
-  #intro {
-    position: fixed;
-    z-index: var(--z-content);
-    top: max(var(--space-8), env(safe-area-inset-top));
-    left: max(var(--space-6), env(safe-area-inset-left));
-    width: min(31rem, calc(100vw - 8rem));
+    z-index: 0;
+    inset: -18%;
     pointer-events: none;
+    opacity: 0.2;
+    background: radial-gradient(ellipse at 50% 33%, var(--flower-tint), transparent 58%);
+    transition: opacity 900ms ease;
+    animation: glow-breathe 7.5s ease-in-out infinite alternate;
   }
-  h1 {
-    margin: 0;
-    color: var(--ink);
-    font: 400 clamp(var(--step-4), 4vw + 1.15rem, var(--step-6))/0.98 var(--font-display);
-    letter-spacing: -0.035em;
-    text-wrap: balance;
+  @keyframes glow-breathe {
+    to { transform: scale(1.07); }
   }
-  #welcome {
-    max-width: 32ch;
-    margin: var(--space-2) 0 0;
-    color: var(--ink-soft);
-    font-size: var(--step-0);
-    line-height: 1.45;
-    text-wrap: pretty;
+  #gl {
+    z-index: 1;
+    pointer-events: none;
+    transform: translate3d(var(--flower-drift-x, 0px), calc(var(--flower-lift) + var(--flower-drift)), 0) scale(var(--flower-scale));
+    transform-origin: 50% 46%;
+    will-change: transform;
   }
-  button {
-    min-height: 44px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: rgba(7, 25, 21, 0.62);
-    color: var(--ink);
-    font: 600 var(--step--1)/1.2 var(--font-ui);
-    cursor: pointer;
-    -webkit-backdrop-filter: blur(12px) saturate(130%);
-    backdrop-filter: blur(12px) saturate(130%);
-    transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+  #fx { z-index: 2; pointer-events: none; }
+  #vignette {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(120% 88% at 50% 38%, transparent 38%, rgba(7, 4, 8, 0.74) 100%),
+      linear-gradient(180deg, rgba(9, 6, 10, 0.42) 0%, transparent 22%, transparent 70%, rgba(7, 4, 8, 0.5) 100%);
   }
-  button:hover { border-color: rgba(231, 245, 225, 0.62); background-color: rgba(32, 75, 58, 0.82); }
-  button:active { transform: translateY(1px); }
-  button:disabled { opacity: 0.55; cursor: not-allowed; }
-  button:focus-visible, :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-  #motion-toggle {
+  #grain {
+    position: absolute;
+    z-index: 4;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.055;
+    mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 160px 160px;
+  }
+
+  /* ---------- Top bar ---------- */
+  #topbar {
     position: fixed;
-    z-index: var(--z-content);
-    top: max(var(--space-8), env(safe-area-inset-top));
-    right: max(var(--space-6), env(safe-area-inset-right));
-    min-width: 72px;
-    padding: var(--space-2) var(--space-3);
-    letter-spacing: 0.04em;
-  }
-  #bloom-info {
-    position: fixed;
-    z-index: var(--z-content);
-    bottom: calc(max(var(--space-4), env(safe-area-inset-bottom)) + 5rem);
-    left: max(var(--space-6), env(safe-area-inset-left));
-    width: min(24rem, calc(100vw - 3rem));
-    padding: var(--space-4) var(--space-4) var(--space-3);
-    border: 1px solid rgba(205, 235, 217, 0.38);
-    border-radius: var(--radius);
-    background: linear-gradient(135deg, rgba(43, 82, 66, 0.92), rgba(7, 27, 23, 0.88));
-    box-shadow: inset 0 1px 0 rgba(240, 250, 229, 0.16), 0 0.75rem 2rem rgba(0, 0, 0, 0.22);
-  }
-  #badge {
-    margin: 0;
-    color: var(--ink);
-    font: 400 var(--step-2)/1.1 var(--font-display);
-    letter-spacing: -0.015em;
-  }
-  #note-preview {
-    max-width: 36ch;
-    margin: var(--space-2) 0 0;
-    color: var(--ink-soft);
-    font: 400 var(--step-0)/1.5 var(--font-display);
-    text-wrap: pretty;
-  }
-  #flower-loading:not([hidden]) {
-    margin: var(--space-2) 0 0;
-    color: var(--ink-muted);
-    font-size: var(--step--1);
-    line-height: 1.35;
-  }
-  #garden-hint {
-    margin: var(--space-1) 0 0;
-    color: var(--ink-muted);
-    font-size: var(--step--1);
-    line-height: 1.35;
-  }
-  #controls {
-    position: fixed;
-    z-index: var(--z-content);
-    right: max(var(--space-6), env(safe-area-inset-right));
-    bottom: max(var(--space-4), env(safe-area-inset-bottom));
-    left: max(var(--space-6), env(safe-area-inset-left));
+    z-index: 20;
+    top: 0;
+    right: 0;
+    left: 0;
     display: flex;
-    width: min(24rem, calc(100vw - 3rem));
-    align-items: center;
-    gap: var(--space-3);
-    margin-inline: auto;
-  }
-  #flower-navigation {
-    display: flex;
-    width: 100%;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-2);
-  }
-  #flower-navigation[hidden] { display: none; }
-  .nav-button {
-    display: inline-grid;
-    flex: 0 0 48px;
-    width: 48px;
-    min-height: 48px;
-    place-items: center;
-    padding: 0;
-    color: var(--ink);
-    font-size: var(--step-2);
-  }
-  .nav-button span { display: block; transform: translateY(-0.06em); }
-  #progress {
-    flex: 1;
-    color: var(--ink-soft);
-    font-size: var(--step--1);
-    font-variant-numeric: tabular-nums;
-    text-align: center;
-  }
-  .action-button {
-    display: inline-flex;
-    width: 100%;
-    min-height: 48px;
-    align-items: center;
-    justify-content: center;
-    padding: var(--space-3) var(--space-4);
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--accent-ink);
-    text-align: center;
-  }
-  .action-button:hover { border-color: #f8d9ae; background: #f8d9ae; color: var(--accent-ink); }
-  #gather-button[hidden], #letter-button[hidden] { display: none; }
-  #opening-screen {
-    position: fixed;
-    inset: auto;
-    top: 50%;
-    left: 50%;
-    width: min(30rem, calc(100vw - 2rem));
-    max-height: min(84dvh, 42rem);
-    margin: 0;
-    padding: var(--space-8) var(--space-6);
-    overflow: auto;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: linear-gradient(145deg, rgba(28, 57, 46, 0.98), rgba(7, 25, 21, 0.98));
-    box-shadow: inset 0 1px 0 rgba(240, 250, 229, 0.14), 0 1.5rem 4rem rgba(0, 0, 0, 0.42);
-    color: var(--ink);
-    text-align: center;
-    opacity: 0;
-    transform: translate(-50%, -46%) scale(0.985);
-    transition: opacity 420ms var(--ease), transform 420ms var(--ease);
-  }
-  #opening-screen[open] {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  #opening-screen.is-leaving {
-    opacity: 0;
-    transform: translate(-50%, -53%) scale(0.985);
+    padding:
+      calc(var(--safe-top) + 0.95rem)
+      max(1.2rem, var(--safe-right))
+      0
+      max(1.2rem, var(--safe-left));
     pointer-events: none;
   }
-  #opening-screen::backdrop { background: rgba(3, 14, 12, 0.9); }
-  .opening-mark {
-    width: 5.5rem;
-    height: 5.5rem;
-    margin: 0 auto var(--space-4);
-    overflow: visible;
-    animation: opening-bloom 3.2s ease-in-out infinite;
+  .wordmark {
+    margin: 0;
+    color: var(--cream-soft);
+    font: 400 1.06rem/1 var(--display);
+    letter-spacing: 0.015em;
   }
-  .opening-mark path, .opening-mark circle {
-    fill: none;
-    stroke: var(--accent);
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.4;
+  .wordmark span {
+    display: block;
+    margin-top: 0.34rem;
+    color: rgba(220, 174, 118, 0.72);
+    font: 700 0.5rem/1 var(--ui);
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
   }
-  #opening-title {
+  #pause {
+    pointer-events: auto;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid rgba(251, 241, 230, 0.2);
+    border-radius: 50%;
+    background: rgba(19, 11, 17, 0.42);
+    color: var(--cream-soft);
+    transition: background 200ms ease, color 200ms ease;
+  }
+  #pause:hover { background: rgba(251, 241, 230, 0.1); color: var(--cream); }
+  #pause .icon-pause {
+    display: block;
+    width: 10px;
+    height: 12px;
+    border-right: 2px solid currentColor;
+    border-left: 2px solid currentColor;
+  }
+  #pause .icon-play {
+    display: none;
+    width: 0;
+    height: 0;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 10px solid currentColor;
+    margin-left: 2px;
+  }
+  #pause[aria-pressed="true"] .icon-pause { display: none; }
+  #pause[aria-pressed="true"] .icon-play { display: block; }
+
+  #stage-status {
+    position: fixed;
+    z-index: 19;
+    top: calc(var(--safe-top) + 4.4rem);
+    left: 50%;
+    margin: 0;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(15, 9, 14, 0.5);
+    color: var(--cream-faint);
+    font: 600 0.58rem/1 var(--ui);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transform: translate3d(-50%, -6px, 0);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 300ms ease, transform 300ms var(--ease-out);
+  }
+  #stage-status.is-visible { opacity: 1; transform: translate3d(-50%, 0, 0); }
+
+  /* ---------- Scroll chapters ---------- */
+  #story {
+    position: fixed;
+    z-index: 12;
+    inset: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    touch-action: pan-y pinch-zoom;
+  }
+  #story::-webkit-scrollbar { display: none; }
+  .chapter {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 100svh;
+    min-height: 100dvh;
+    padding-top: calc(var(--safe-top) + 5.4rem);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .sheet {
+    position: relative;
+    width: 100%;
+    padding:
+      1.7rem
+      max(1.35rem, var(--safe-right))
+      calc(6.1rem + var(--safe-bottom))
+      max(1.35rem, var(--safe-left));
+    border-radius: 30px 30px 0 0;
+    background:
+      linear-gradient(172deg, #fdf5eb 0%, #f7e9db 58%, #f0dfcd 100%);
+    color: var(--ink);
+    box-shadow:
+      0 -28px 70px -14px rgba(5, 3, 6, 0.78),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    overflow: hidden;
+    opacity: 0;
+    transform: translate3d(0, 4.2rem, 0) scale(0.985);
+    transition:
+      transform 1150ms var(--ease-out),
+      opacity 700ms ease;
+    will-change: transform, opacity;
+  }
+  .chapter.is-active .sheet { opacity: 1; transform: none; }
+  .chapter--finale .sheet {
+    background: linear-gradient(172deg, #2d1a22 0%, #22141c 58%, #160d13 100%);
+    box-shadow:
+      0 -30px 80px -12px rgba(0, 0, 0, 0.88),
+      inset 0 1px 0 rgba(251, 241, 230, 0.18);
+  }
+  .chapter--finale .sheet::after { opacity: 0.14; mix-blend-mode: soft-light; }
+  .chapter--finale .kicker { color: var(--gold); }
+  .chapter--finale .sheet h2 { color: var(--cream); }
+  .chapter--finale .sheet .body { color: rgba(251, 241, 230, 0.76); }
+  .chapter--finale .ghost { color: rgba(251, 241, 230, 0.075); }
+  .chapter--finale .letter-cta {
+    background: var(--cream);
+    color: #2b1a20;
+    box-shadow: 0 16px 34px -16px rgba(0, 0, 0, 0.9);
+  }
+  .chapter--finale .letter-cta:hover { background: #fffaf3; }
+  .sheet::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.22;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23p)' opacity='0.4'/%3E%3C/svg%3E");
+  }
+  .sheet-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 31rem;
+    margin: 0 auto;
+  }
+  .ghost {
+    position: absolute;
+    z-index: 0;
+    top: -1.35rem;
+    right: 0.4rem;
+    color: rgba(58, 36, 44, 0.065);
+    font: 400 clamp(6.5rem, 25vw, 8.5rem)/1 var(--display);
+    letter-spacing: -0.06em;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0;
+    transform: translate3d(0, 3.4rem, 0);
+    transition:
+      opacity 950ms ease 240ms,
+      transform 1500ms var(--ease-out) 180ms;
+  }
+  .chapter.is-active .ghost { opacity: 1; transform: none; }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.62rem;
+    margin: 0 0 0.9rem;
+    color: var(--gold-deep);
+    font: 700 0.55rem/1.3 var(--ui);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+  .kicker::before {
+    content: "";
+    width: 1.5rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.55;
+  }
+  .sheet h2 {
+    max-width: 20ch;
     margin: 0;
     color: var(--ink);
-    font: 400 var(--step-5)/1.05 var(--font-display);
+    font: 400 clamp(2.15rem, 9.4vw, 3.2rem)/0.99 var(--display);
     letter-spacing: -0.035em;
     text-wrap: balance;
   }
-  #opening-copy {
-    max-width: 30ch;
-    margin: var(--space-3) auto 0;
+  .sheet .body {
+    max-width: 27ch;
+    margin: 1rem 0 0;
     color: var(--ink-soft);
-    font: 400 var(--step-1)/1.5 var(--font-display);
+    font: 400 clamp(1rem, 4.35vw, 1.12rem)/1.6 var(--display);
     text-wrap: pretty;
   }
-  #opening-status {
-    min-height: 1.5em;
-    margin: var(--space-6) 0 0;
-    color: var(--ink-muted);
-    font-size: var(--step--1);
-    line-height: 1.5;
+  .sheet .body em { color: var(--ink); font-style: normal; }
+
+  .word {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding-bottom: 0.06em;
+    margin-bottom: -0.06em;
   }
-  #enter-garden, #opening-retry {
-    width: 100%;
-    min-height: 48px;
-    margin-top: var(--space-4);
-    padding: var(--space-3) var(--space-4);
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--accent-ink);
+  .word > span {
+    display: inline-block;
+    transform: translate3d(0, 112%, 0);
+    transition: transform 1150ms var(--ease-out);
+    transition-delay: calc(var(--i) * 62ms + 130ms);
   }
-  #enter-garden:disabled {
-    border-color: var(--line);
-    background: rgba(7, 25, 21, 0.45);
-    color: var(--ink-muted);
-    cursor: wait;
+  .chapter.is-active .word > span { transform: none; }
+
+  .anim {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+    transition:
+      opacity 820ms ease,
+      transform 940ms var(--ease-out);
+    transition-delay: var(--d, 0ms);
   }
-  #opening-retry[hidden] { display: none; }
-  #opening-error:not([hidden]) {
-    margin: var(--space-3) 0 0;
+  .chapter.is-active .anim { opacity: 1; transform: none; }
+
+  .hint {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 1.35rem 0 0;
+    color: rgba(91, 67, 74, 0.68);
+    font: 650 0.56rem/1 var(--ui);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .hint i {
+    display: block;
+    width: 9px;
+    height: 9px;
+    border-top: 1.4px solid currentColor;
+    border-left: 1.4px solid currentColor;
+    transform: rotate(45deg);
+    animation: hint-bob 2.6s ease-in-out infinite;
+  }
+  @keyframes hint-bob {
+    0%, 100% { transform: translateY(2px) rotate(45deg); opacity: 0.5; }
+    50% { transform: translateY(-2px) rotate(45deg); opacity: 1; }
+  }
+
+  .letter-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 49px;
+    margin-top: 1.45rem;
+    padding: 0 1.3rem;
+    border-radius: 999px;
+    background: #2b1a20;
+    color: var(--cream);
+    font: 700 0.66rem/1 var(--ui);
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+    box-shadow: 0 14px 30px -14px rgba(43, 26, 32, 0.9);
+    transition: transform 200ms ease, background 200ms ease;
+  }
+  .letter-cta svg { width: 13px; height: 13px; }
+  .letter-cta:hover { background: #3b242c; }
+  .letter-cta:active { transform: translateY(1px); }
+
+  /* ---------- Bottom navigation ---------- */
+  #nav {
+    position: fixed;
+    z-index: 30;
+    right: 0;
+    bottom: calc(var(--safe-bottom) + 0.7rem);
+    left: 0;
+    display: flex;
+    justify-content: center;
+    padding: 0 0.9rem;
+    pointer-events: none;
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    gap: 0.18rem;
+    padding: 0.28rem 0.34rem;
+    border: 1px solid rgba(251, 241, 230, 0.16);
+    border-radius: 999px;
+    background: rgba(17, 10, 16, 0.74);
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    backdrop-filter: blur(16px) saturate(1.5);
+    box-shadow: 0 16px 34px -18px rgba(0, 0, 0, 0.85);
+    pointer-events: auto;
+  }
+  .nav-btn {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--cream-soft);
+    transition: background 200ms ease, color 200ms ease, transform 140ms ease, opacity 200ms ease;
+  }
+  .nav-btn:hover { background: rgba(251, 241, 230, 0.1); color: var(--cream); }
+  .nav-btn:active { transform: scale(0.93); }
+  .nav-btn[disabled] { opacity: 0.26; }
+  .nav-btn svg { width: 16px; height: 16px; }
+  #ticks {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 44px;
+    padding: 0 0.3rem;
+  }
+  .tick {
+    width: 4px;
+    height: 12px;
+    border-radius: 2px;
+    background: rgba(251, 241, 230, 0.24);
+    transition: background 500ms ease, height 500ms var(--ease-out);
+  }
+  .tick.is-past { background: rgba(251, 241, 230, 0.5); }
+  .tick.is-current { height: 21px; background: var(--gold); }
+
+  /* ---------- Letter ---------- */
+  #letter {
+    position: fixed;
+    inset: 0;
+    width: min(34rem, calc(100vw - 1.6rem));
+    max-width: none;
+    max-height: 90svh;
+    max-height: 90dvh;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 26px;
+    background: transparent;
     color: var(--ink);
-    font-size: var(--step--1);
-    line-height: 1.5;
+    overflow: visible;
   }
-  @keyframes opening-bloom {
-    0%, 100% { transform: translateY(0) scale(0.97); }
-    50% { transform: translateY(-3px) scale(1.03); }
+  #letter::backdrop {
+    background: rgba(8, 5, 9, 0.76);
+    -webkit-backdrop-filter: blur(12px) saturate(1.1);
+    backdrop-filter: blur(12px) saturate(1.1);
   }
+  .paper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    max-height: 90svh;
+    max-height: 90dvh;
+    border-radius: 26px;
+    overflow: hidden;
+    background: linear-gradient(176deg, #fdf6ee 0%, #f6e8d9 66%, #efdccc 100%);
+    box-shadow:
+      0 40px 100px -30px rgba(0, 0, 0, 0.9),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    animation: paper-in 640ms var(--ease-out) both;
+  }
+  /* The gold frame and the paper fibre sit above the scrolling text, so the
+     card reads as one sheet of paper while the words move under it. */
+  .paper::before {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    inset: 10px;
+    border: 1px solid rgba(161, 113, 60, 0.24);
+    border-radius: 17px;
+    pointer-events: none;
+  }
+  .paper::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.16;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23p)' opacity='0.4'/%3E%3C/svg%3E");
+  }
+  @keyframes paper-in {
+    from { opacity: 0; transform: translate3d(0, 34px, 0) scale(0.97); }
+    to { opacity: 1; transform: none; }
+  }
+  /* "Keep it": the sheet settles down into the garden, then the hearts rise. */
+  .paper.is-keeping {
+    animation: paper-out 440ms var(--ease-out) forwards;
+  }
+  @keyframes paper-out {
+    to { opacity: 0; transform: translate3d(0, 46px, 0) scale(0.94); }
+  }
+  .paper-scroll {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 1.9rem 1.8rem 1.1rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .paper-scroll::-webkit-scrollbar { display: none; }
+
+  .paper-x {
+    position: absolute;
+    z-index: 4;
+    top: 1.55rem;
+    right: 1.55rem;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid rgba(161, 113, 60, 0.3);
+    border-radius: 50%;
+    color: rgba(43, 26, 32, 0.72);
+    background: rgba(253, 246, 238, 0.72);
+    transition: background 200ms ease, color 200ms ease, transform 160ms ease;
+  }
+  .paper-x svg { width: 13px; height: 13px; }
+  .paper-x:hover { background: #fffaf3; color: var(--ink); }
+  .paper-x:active { transform: scale(0.94); }
+
+  .letter-head {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .seal {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #4a2b35, #251620 70%);
+    color: #ecc99c;
+    font: 400 1.2rem/1 var(--display);
+    box-shadow: 0 8px 18px -8px rgba(37, 22, 32, 0.9);
+  }
+  .letter-to {
+    margin: 1.15rem 0 0;
+    color: var(--ink);
+    font: 400 clamp(1.8rem, 7vw, 2.2rem)/1 var(--display);
+    letter-spacing: -0.025em;
+  }
+  .letter-rule {
+    width: 100%;
+    height: 1px;
+    margin: 1rem 0 1.3rem;
+    background: linear-gradient(90deg, rgba(161, 113, 60, 0.6), rgba(161, 113, 60, 0.08));
+  }
+  .letter-body p {
+    margin: 0 0 1.02rem;
+    color: #4a353c;
+    font: 400 clamp(1rem, 4.2vw, 1.07rem)/1.7 var(--display);
+    text-wrap: pretty;
+  }
+  .letter-body > p:first-of-type::first-letter {
+    float: left;
+    margin: 0.04em 0.09em 0 0;
+    color: var(--ink);
+    font: 400 3em/0.82 var(--display);
+  }
+  .thanks-lead { margin-bottom: 0.55rem !important; }
+  .thanks {
+    margin: 0 0 1.1rem;
+    padding: 0;
+    list-style: none;
+  }
+  .thanks li {
+    position: relative;
+    padding: 0.4rem 0 0.4rem 1.4rem;
+    color: #4a353c;
+    font: 400 clamp(0.98rem, 4vw, 1.05rem)/1.45 var(--display);
+    border-bottom: 1px solid rgba(161, 113, 60, 0.18);
+  }
+  .thanks li:first-child { border-top: 1px solid rgba(161, 113, 60, 0.18); }
+  .thanks li::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0.15rem;
+    width: 5px;
+    height: 5px;
+    background: var(--gold-deep);
+    opacity: 0.7;
+    transform: translateY(-50%) rotate(45deg);
+  }
+  .letter-close {
+    margin: 1.5rem 0 0;
+    color: var(--ink);
+    font: 400 clamp(1.12rem, 4.9vw, 1.3rem)/1.4 var(--display);
+    letter-spacing: -0.015em;
+    text-align: center;
+  }
+  .letter-close::before {
+    content: "";
+    display: block;
+    width: 42px;
+    height: 1px;
+    margin: 0 auto 1.15rem;
+    background: var(--gold-deep);
+    opacity: 0.55;
+  }
+  .sign {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-top: 1.35rem;
+  }
+  .flourish {
+    width: 132px;
+    height: 22px;
+    margin-bottom: -0.35rem;
+    overflow: visible;
+  }
+  .flourish path {
+    fill: none;
+    stroke: var(--gold-deep);
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    opacity: 0.6;
+  }
+  .signature {
+    margin: 0;
+    color: var(--ink);
+    font: 400 1.18rem/1.4 var(--display);
+    letter-spacing: 0.01em;
+    text-align: right;
+  }
+  .ps {
+    margin: 1.4rem 0 0;
+    color: rgba(79, 57, 64, 0.8);
+    font: 400 0.94rem/1.6 var(--display);
+  }
+  .ps b {
+    margin-right: 0.35rem;
+    color: var(--gold-deep);
+    font: 700 0.56rem/1 var(--ui);
+    letter-spacing: 0.18em;
+  }
+  .colophon {
+    display: block;
+    width: 30px;
+    height: 30px;
+    margin: 1.7rem auto 0.3rem;
+    overflow: visible;
+    opacity: 0.5;
+  }
+  .colophon path, .colophon circle {
+    fill: none;
+    stroke: var(--gold-deep);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .paper-bar {
+    position: relative;
+    z-index: 4;
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: center;
+    padding: 0.85rem 1.6rem calc(1.4rem + var(--safe-bottom));
+    background: linear-gradient(180deg, rgba(243, 227, 209, 0) 0%, rgba(242, 225, 206, 0.94) 46%, #f0dfcd 100%);
+  }
+  .paper-close {
+    min-height: 48px;
+    padding: 0 1.6rem;
+    border-radius: 999px;
+    background: #2b1a20;
+    color: var(--cream);
+    font: 700 0.64rem/1 var(--ui);
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+    box-shadow: 0 14px 28px -16px rgba(43, 26, 32, 0.9);
+    transition: background 200ms ease, transform 160ms ease;
+  }
+  .paper-close:hover { background: #3b242c; }
+  .paper-close:active { transform: translateY(1px); }
+
+  /* Each block of the letter settles onto the page in turn. */
+  .rise {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    animation: letter-rise 760ms var(--ease-out) forwards;
+    animation-delay: var(--ld, 0ms);
+  }
+  @keyframes letter-rise {
+    to { opacity: 1; transform: none; }
+  }
+  .thanks li {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    animation: letter-rise 700ms var(--ease-out) forwards;
+    animation-delay: calc(560ms + 55ms * var(--n, 0));
+  }
+
+  /* ---------- Intro curtain ---------- */
+  #intro {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--cream);
+    overflow: hidden;
+  }
+  #intro[open] { display: block; }
+  #intro::backdrop { background: transparent; }
+  .intro-panel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding:
+      calc(var(--safe-top) + 2.2rem)
+      max(1.7rem, var(--safe-right))
+      calc(var(--safe-bottom) + 2.2rem)
+      max(1.7rem, var(--safe-left));
+    overflow-y: auto;
+    text-align: center;
+    background:
+      radial-gradient(100% 62% at 50% 26%, rgba(134, 77, 82, 0.42), transparent 64%),
+      radial-gradient(80% 50% at 50% 88%, rgba(52, 71, 56, 0.22), transparent 70%),
+      linear-gradient(180deg, #1d121a 0%, #130d13 56%, #0a070c 100%);
+    transition: transform 980ms cubic-bezier(0.72, 0, 0.18, 1);
+  }
+  .intro-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(125% 92% at 50% 40%, transparent 34%, rgba(6, 4, 7, 0.66) 100%);
+  }
+  #intro.is-leaving .intro-panel { transform: translate3d(0, -100%, 0); }
+  .intro-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 25rem;
+  }
+  .intro-mark {
+    width: clamp(54px, 15vw, 68px);
+    height: auto;
+    margin: 0 0 1.5rem;
+    overflow: visible;
+    opacity: 0;
+    animation: intro-fade 1200ms ease 120ms forwards;
+  }
+  .intro-mark path, .intro-mark circle {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .intro-kicker {
+    margin: 0 0 0.85rem;
+    color: rgba(220, 174, 118, 0.88);
+    font: 700 0.56rem/1 var(--ui);
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: intro-fade 1200ms ease 200ms forwards;
+  }
+  #intro-title {
+    margin: 0;
+    color: var(--cream);
+    font: 400 clamp(3.5rem, 17vw, 5.4rem)/0.9 var(--display);
+    letter-spacing: -0.05em;
+    opacity: 0;
+    animation: intro-title 1500ms var(--ease-out) 120ms forwards;
+  }
+  .intro-rule {
+    width: 34px;
+    height: 1px;
+    margin: 1.5rem 0 1.35rem;
+    background: rgba(220, 174, 118, 0.6);
+    opacity: 0;
+    animation: intro-fade 1000ms ease 700ms forwards;
+  }
+  #intro-lede {
+    max-width: 24ch;
+    margin: 0;
+    color: var(--cream-soft);
+    font: 400 clamp(1.02rem, 4.5vw, 1.14rem)/1.55 var(--display);
+    text-wrap: pretty;
+    opacity: 0;
+    animation: intro-fade 1200ms ease 780ms forwards;
+  }
+  #intro-status {
+    min-height: 1.3em;
+    margin: 2rem 0 0;
+    color: var(--cream-faint);
+    font: 600 0.58rem/1.4 var(--ui);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: intro-fade 1000ms ease 900ms forwards;
+  }
+  #enter-garden, #intro-retry {
+    min-height: 52px;
+    margin-top: 1.25rem;
+    padding: 0 1.7rem;
+    border-radius: 999px;
+    background: var(--cream);
+    color: #27171d;
+    font: 700 0.68rem/1 var(--ui);
+    letter-spacing: 0.19em;
+    text-transform: uppercase;
+    box-shadow: 0 22px 44px -20px rgba(0, 0, 0, 0.9);
+    animation: intro-fade 1000ms ease 980ms forwards;
+    opacity: 0;
+    transition: background 200ms ease, transform 160ms ease;
+  }
+  #enter-garden:hover, #intro-retry:hover { background: #fff9f1; }
+  #enter-garden:active, #intro-retry:active { transform: translateY(1px); }
+  #enter-garden:disabled {
+    background: rgba(251, 241, 230, 0.16);
+    color: rgba(251, 241, 230, 0.5);
+    box-shadow: none;
+  }
+  #intro-retry[hidden] { display: none; }
+  #intro-error:not([hidden]) {
+    max-width: 30ch;
+    margin: 0.9rem auto 0;
+    color: #ffc9bb;
+    font: 400 0.78rem/1.5 var(--ui);
+  }
+  @keyframes intro-fade { to { opacity: 1; } }
+  @keyframes intro-title {
+    from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); letter-spacing: 0.02em; }
+    to { opacity: 1; transform: none; letter-spacing: -0.05em; }
+  }
+
   .sr-only {
     position: absolute;
     width: 1px;
@@ -357,82 +910,106 @@
     white-space: nowrap;
     border: 0;
   }
-  dialog {
-    width: min(30rem, calc(100vw - 2rem));
-    max-height: min(78dvh, 40rem);
-    padding: var(--space-8) var(--space-6) var(--space-6);
-    overflow: auto;
-    border: 1px solid rgba(22, 55, 42, 0.35);
-    border-radius: var(--radius);
-    background: linear-gradient(145deg, #f1f0e2, #dce8d9 82%);
-    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.3);
-    color: #17231d;
-  }
-  dialog::backdrop { background: rgba(3, 14, 12, 0.76); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-  dialog h2 {
-    margin: 0;
-    color: #1d4738;
-    font: 400 var(--step-4)/1.08 var(--font-display);
-    letter-spacing: -0.025em;
-    text-wrap: balance;
-  }
-  dialog p { margin: var(--space-4) 0 0; font: 400 var(--step-1)/1.65 var(--font-display); text-wrap: pretty; }
-  #letter-signoff { color: #315e49; font-style: italic; }
-  .dialog-close {
-    display: inline-flex;
-    min-height: 48px;
-    align-items: center;
-    justify-content: center;
-    margin-top: var(--space-6);
-    padding: var(--space-2) var(--space-4);
-    border-color: #244b3b;
-    background: #244b3b;
-    color: #f3f4e9;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  .dialog-close:hover { border-color: #183728; background: #183728; }
-  #love-letter { margin: 0; }
-  #love-letter p { margin: var(--space-4) 0 0; }
-  #letter-opening, #letter-signoff { margin-top: var(--space-6); }
-  #letter-opening { font-style: italic; }
-  #bloom-info[aria-busy="true"] { opacity: 0.76; }
   #garden-error:not([hidden]) {
     position: fixed;
-    z-index: 10;
-    inset: 50% var(--space-6) auto;
+    z-index: 60;
+    top: 50%;
+    right: 1.4rem;
+    left: 1.4rem;
+    padding: 1.4rem;
+    border-radius: 16px;
     transform: translateY(-50%);
-    padding: var(--space-6);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: #16352c;
-    color: var(--ink);
+    background: rgba(22, 13, 19, 0.94);
+    color: var(--cream);
     text-align: center;
+    line-height: 1.55;
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.9);
   }
-  ::selection { background: rgba(240, 199, 150, 0.46); color: #091a15; }
-  @media (max-width: 48em) {
-    #intro { width: min(24rem, calc(100vw - 10.5rem)); }
-    #bloom-info, button { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  }
+  ::selection { background: rgba(220, 174, 118, 0.4); color: #1a1016; }
+
+  /* ---------- Larger screens ---------- */
   @media (min-width: 48em) {
-    #intro { top: max(var(--space-12), env(safe-area-inset-top)); left: max(var(--space-12), env(safe-area-inset-left)); }
-    #motion-toggle { top: max(var(--space-12), env(safe-area-inset-top)); right: max(var(--space-12), env(safe-area-inset-right)); }
-    #bloom-info { bottom: max(var(--space-8), env(safe-area-inset-bottom)); left: max(var(--space-12), env(safe-area-inset-left)); width: min(24rem, 32vw); }
-    #controls { right: max(var(--space-12), env(safe-area-inset-right)); bottom: max(var(--space-8), env(safe-area-inset-bottom)); left: auto; width: min(22rem, 31vw); margin: 0; }
-    #bloom-info { -webkit-backdrop-filter: blur(8px) saturate(115%); backdrop-filter: blur(8px) saturate(115%); }
+    :root { --flower-lift: -2vh; --flower-scale: 0.9; }
+    #gl { transform: translate3d(calc(10vw + var(--flower-drift-x, 0px)), calc(var(--flower-lift) + var(--flower-drift)), 0) scale(var(--flower-scale)); }
+    .wordmark { font-size: 1.18rem; }
+    #topbar { padding-top: calc(var(--safe-top) + 1.5rem); }
+    .chapter {
+      align-items: flex-start;
+      justify-content: center;
+      padding: 7rem 52vw 6.5rem max(6vw, calc(var(--safe-left) + 2rem));
+    }
+    .sheet {
+      width: min(30rem, 38vw);
+      border-radius: 26px;
+      padding: 2.1rem 2rem 1.9rem;
+    }
+    .ghost { font-size: clamp(7rem, 9vw, 9rem); top: -1.6rem; right: 0.8rem; }
+    .sheet h2 { font-size: clamp(2.5rem, 3.4vw, 3.3rem); }
+    .sheet .body { font-size: clamp(1.02rem, 1.15vw, 1.12rem); }
+    #nav {
+      right: max(2rem, var(--safe-right));
+      bottom: max(1.4rem, calc(var(--safe-bottom) + 1rem));
+      left: auto;
+      justify-content: flex-end;
+      padding: 0;
+    }
+    #stage-status { top: calc(var(--safe-top) + 5rem); }
   }
+
+  /* ---------- Phones: the letter rises from the bottom edge ---------- */
+  @media (max-width: 48em) {
+    #letter {
+      width: 100%;
+      max-width: none;
+      max-height: 94svh;
+      max-height: 94dvh;
+      margin: auto auto 0;
+      border-radius: 26px 26px 0 0;
+    }
+    .paper {
+      max-height: 94svh;
+      max-height: 94dvh;
+      border-radius: 26px 26px 0 0;
+      animation-name: paper-up;
+    }
+    .paper::before { border-radius: 17px 17px 0 0; }
+    .paper-scroll { padding: 1.6rem 1.5rem 1rem; }
+    .paper-x { top: 1.35rem; right: 1.35rem; }
+    .paper-bar { padding: 0.8rem 1.5rem calc(1.3rem + var(--safe-bottom)); }
+    .seal { width: 42px; height: 42px; font-size: 1.1rem; }
+    .letter-to { margin-top: 0.9rem; font-size: clamp(1.65rem, 6.4vw, 2rem); }
+    .letter-rule { margin: 0.8rem 0 1rem; }
+    .letter-body p { margin-bottom: 0.85rem; line-height: 1.6; }
+    .letter-body > p:first-of-type::first-letter { font-size: 2.7em; }
+    .thanks { margin-bottom: 0.9rem; }
+    .thanks li { padding: 0.28rem 0 0.28rem 1.3rem; line-height: 1.38; }
+    .letter-close { margin-top: 1.1rem; }
+    .letter-close::before { margin-bottom: 0.9rem; }
+    .sign { margin-top: 1rem; }
+    .ps { margin-top: 1rem; }
+    .colophon { width: 26px; height: 26px; margin-top: 1.1rem; }
+    .ghost { font-size: clamp(5.5rem, 23vw, 7.5rem); top: -1.1rem; right: 0.2rem; opacity: 0.75; }
+  }
+  @keyframes paper-up {
+    from { opacity: 0; transform: translate3d(0, 46px, 0); }
+    to { opacity: 1; transform: none; }
+  }
+
   @media (max-width: 24em) {
-    #intro { top: max(var(--space-6), env(safe-area-inset-top)); left: max(var(--space-4), env(safe-area-inset-left)); width: calc(100vw - 10.5rem); }
-    #motion-toggle { top: max(var(--space-6), env(safe-area-inset-top)); right: max(var(--space-4), env(safe-area-inset-right)); }
-    #bloom-info { left: max(var(--space-4), env(safe-area-inset-left)); width: calc(100vw - 2rem); }
-    #controls { right: max(var(--space-4), env(safe-area-inset-right)); left: max(var(--space-4), env(safe-area-inset-left)); width: auto; }
+    .sheet { padding-top: 1.5rem; }
+    .sheet h2 { font-size: clamp(2rem, 9.6vw, 2.5rem); }
+    .sheet .body { font-size: 0.97rem; }
+    .kicker { font-size: 0.5rem; letter-spacing: 0.19em; }
+    .hint { font-size: 0.52rem; }
   }
-  @media (max-height: 46em) {
-    #intro { top: max(var(--space-4), env(safe-area-inset-top)); }
-    #bloom-info { bottom: calc(max(var(--space-3), env(safe-area-inset-bottom)) + 4rem); padding-block: var(--space-3); }
-    #garden-hint { display: none; }
-    #controls { bottom: max(var(--space-3), env(safe-area-inset-bottom)); }
+  @media (max-height: 43.75em) and (max-width: 48em) {
+    .chapter { padding-top: calc(var(--safe-top) + 4.6rem); }
+    .sheet { padding-top: 1.45rem; padding-bottom: calc(5.6rem + var(--safe-bottom)); }
+    .sheet h2 { font-size: clamp(1.95rem, 8.8vw, 2.5rem); }
+    .sheet .body { margin-top: 0.75rem; font-size: 0.96rem; line-height: 1.52; }
+    .hint { margin-top: 1rem; }
   }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       scroll-behavior: auto !important;
@@ -440,60 +1017,203 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+    #story { scroll-snap-type: y proximity; }
+    .sheet { opacity: 1; transform: none; }
+    .word > span { transform: none; }
+    .anim { opacity: 1; transform: none; }
+    .rise, .thanks li { opacity: 1; transform: none; animation: none !important; }
+    .paper { animation: none; }
   }
 </style>
 </head>
 <body>
-<main id="garden" aria-label="A flower garden made for Besa">
-  <dialog id="opening-screen" aria-labelledby="opening-title" aria-describedby="opening-copy">
-    <svg class="opening-mark" viewBox="0 0 100 100" aria-hidden="true">
-      <path d="M50 89V57M50 74C39 62 28 62 21 68c8 11 18 13 29 6ZM50 81c11-12 22-12 29-6-8 11-18 13-29 6Z" />
-      <path d="M50 18c-12 11-13 22 0 31 13-9 12-20 0-31ZM68 34c-16 0-23 8-20 23 15 3 23-4 20-23ZM67 58c-5-15-16-19-28-10 4 15 14 19 28 10ZM33 58c5-15 16-19 28-10-4 15-14 19-28 10ZM32 34c16 0 23 8 20 23-15 3-23-4-20-23Z" />
-      <circle cx="50" cy="50" r="3" />
-    </svg>
-    <h2 id="opening-title" tabindex="-1">For Besa</h2>
-    <p id="opening-copy">Six flowers. One little garden. Made just for you.</p>
-    <p id="opening-status" role="status" aria-atomic="true">Preparing the first bloom…</p>
-    <p id="opening-error" hidden role="alert">The first flower could not open.</p>
-    <button id="enter-garden" type="button" disabled>Preparing the garden…</button>
-    <button id="opening-retry" type="button" hidden>Reload the garden</button>
-  </dialog>
-  <div id="glasshouse-frame" aria-hidden="true"></div>
-  <header id="intro">
-    <h1>Besa</h1>
-    <p id="welcome">I’ve made you a lot of things, Besa. Here’s one more way to say the same three words: I love you.</p>
+<main id="garden" aria-label="A garden at dusk, grown for Besa">
+  <div id="stage" aria-hidden="true">
+    <div id="glow"></div>
+    <canvas id="gl"></canvas>
+    <canvas id="fx"></canvas>
+    <div id="vignette"></div>
+    <div id="grain"></div>
+  </div>
+
+  <header id="topbar">
+    <p class="wordmark">For Besa<span>A garden at dusk</span></p>
+    <button id="pause" type="button" aria-label="Pause the flower animation" aria-pressed="false">
+      <span class="icon-pause" aria-hidden="true"></span>
+      <span class="icon-play" aria-hidden="true"></span>
+    </button>
   </header>
-  <button id="motion-toggle" type="button" aria-label="Pause motion" aria-pressed="false">
-    <span id="motion-icon">Pause motion</span>
-  </button>
-  <canvas id="gl" role="img" aria-label="A lily opening in a flower garden made for Besa"></canvas>
-  <canvas id="fx" aria-hidden="true"></canvas>
-  <section id="bloom-info" aria-labelledby="badge">
-    <h2 id="badge">Lily</h2>
-    <p id="note-preview">I started with one flower. Then I thought: Besa deserves a whole garden.</p>
-    <p id="flower-loading" hidden aria-hidden="true">Opening the next flower…</p>
-    <p id="garden-hint">Swipe, or use the arrows. Each flower has something I want you to know.</p>
-  </section>
-  <nav id="controls" aria-label="Explore Besa’s flowers">
-    <div id="flower-navigation">
-      <button id="previous-flower" class="nav-button" type="button" aria-label="Previous flower"><span aria-hidden="true">‹</span></button>
-      <span id="progress">1 of 6 flowers</span>
-      <button id="next-flower" class="nav-button" type="button" aria-label="Next flower"><span aria-hidden="true">›</span></button>
+
+  <p id="stage-status" role="status" aria-live="polite" aria-atomic="true"></p>
+
+  <div id="story" role="region" aria-label="Seven chapters of the garden" tabindex="0">
+    <section class="chapter is-active" data-index="0" data-flower="lily" aria-hidden="false">
+      <article class="sheet">
+        <span class="ghost" aria-hidden="true">01</span>
+        <div class="sheet-inner">
+          <p class="kicker anim" style="--d:60ms">Where it starts</p>
+          <h2 data-split>It started so quietly.</h2>
+          <p class="body anim" style="--d:420ms">I never decided to love you. I just noticed one day that everything I made, I wanted you to see first.</p>
+          <p class="hint anim" style="--d:640ms"><i aria-hidden="true"></i>Slide for the next flower</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="chapter" data-index="1" data-flower="rose" aria-hidden="true">
+      <article class="sheet">
+        <span class="ghost" aria-hidden="true">02</span>
+        <div class="sheet-inner">
+          <p class="kicker anim" style="--d:60ms">The small days</p>
+          <h2 data-split>My favourite days are small.</h2>
+          <p class="body anim" style="--d:420ms">Nothing happens in them. You are simply there, and somehow the whole day is softer for it.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="chapter" data-index="2" data-flower="spider" aria-hidden="true">
+      <article class="sheet">
+        <span class="ghost" aria-hidden="true">03</span>
+        <div class="sheet-inner">
+          <p class="kicker anim" style="--d:60ms">Only us</p>
+          <h2 data-split>We have a language nobody else speaks.</h2>
+          <p class="body anim" style="--d:420ms">One look across a room, a joke only half finished. I hope we never outgrow it.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="chapter" data-index="3" data-flower="sunflower" aria-hidden="true">
+      <article class="sheet">
+        <span class="ghost" aria-hidden="true">04</span>
+        <div class="sheet-inner">
+          <p class="kicker anim" style="--d:60ms">The heavy days</p>
+          <h2 data-split>You don't have to shine all the time.</h2>
+          <p class="body anim" style="--d:420ms">On the days the world is too loud, I will be the quiet place where you set it down.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="chapter" data-index="4" data-flower="lavender" aria-hidden="true">
+      <article class="sheet">
+        <span class="ghost" aria-hidden="true">05</span>
+        <div class="sheet-inner">
+          <p class="kicker anim" style="--d:60ms">Listening</p>
+          <h2 data-split>Tell me the small things.</h2>
+          <p class="body anim" style="--d:420ms">The two-in-the-morning thoughts, the songs you replay, the worry you think is silly. I want all of it.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="chapter" data-index="5" data-flower="hydrangea" aria-hidden="true">
+      <article class="sheet">
+        <span class="ghost" aria-hidden="true">06</span>
+        <div class="sheet-inner">
+          <p class="kicker anim" style="--d:60ms">What's ahead</p>
+          <h2 data-split>I want the ordinary future.</h2>
+          <p class="body anim" style="--d:420ms">Groceries and slow mornings. Growing older in the same kitchen. I want to be there for all of it.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="chapter chapter--finale" data-index="6" data-flower="bouquet" aria-hidden="true">
+      <article class="sheet">
+        <span class="ghost" aria-hidden="true">07</span>
+        <div class="sheet-inner">
+          <p class="kicker anim" style="--d:60ms">Always</p>
+          <h2 data-split>I love you.</h2>
+          <p class="body anim" style="--d:420ms">Not only tonight, not only here. Everywhere. Always.</p>
+          <button id="open-letter" class="letter-cta anim" style="--d:560ms" type="button">
+            Read the letter
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <nav id="nav" aria-label="Chapter navigation">
+    <div class="nav-inner">
+      <button id="previous-chapter" class="nav-btn" type="button" aria-label="Previous chapter">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div id="ticks" role="progressbar" aria-label="Chapter progress" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1">
+        <span class="tick is-current"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span>
+      </div>
+      <button id="next-chapter" class="nav-btn" type="button" aria-label="Next chapter">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
     </div>
-    <button id="gather-button" class="action-button" type="button" hidden>Gather the flowers</button>
-    <button id="letter-button" class="action-button" type="button" hidden>Read your letter</button>
   </nav>
-  <dialog id="letter-dialog" aria-labelledby="letter-title">
-    <h2 id="letter-title" tabindex="-1">What I wanted to say</h2>
-    <div id="love-letter">
-      <p id="letter-opening">Besa,</p>
-      <p>I’ve made you a lot of things over time. I still like finding another way to say the same thing: I love you.</p>
-      <p>This one became a garden. Six flowers, made one at a time, with the same care I put into everything I make for you. I wanted it to be something you could come back to whenever you feel like it.</p>
-      <p>I hope this makes you smile and reminds you how much I love you. I’m so glad I get to make things for you, Besa.</p>
-    </div>
-    <p id="letter-signoff">All my love</p>
-    <button id="restart-garden" class="dialog-close" type="button">Start again from the first flower</button>
+
+  <section id="bloom-info" class="sr-only" aria-labelledby="badge">
+    <h2 id="badge">Lily</h2>
+    <p id="note-preview">For you.</p>
+    <p id="flower-loading" hidden>Opening the next flower...</p>
+    <p id="garden-hint"></p>
+  </section>
+
+  <dialog id="letter" aria-labelledby="letter-title">
+    <article class="paper">
+      <button class="paper-x" type="button" data-close-letter aria-label="Close the letter">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
+      </button>
+      <div class="paper-scroll">
+        <div class="letter-head rise" style="--ld:40ms">
+          <span class="seal" aria-hidden="true">B</span>
+        </div>
+        <h2 id="letter-title" class="letter-to rise" style="--ld:120ms">For Besa,</h2>
+        <div class="letter-rule rise" style="--ld:180ms" aria-hidden="true"></div>
+        <div class="letter-body">
+          <p class="rise" style="--ld:260ms">I make a lot of things — half-finished projects, late-night ideas, things that almost work. This is the first thing I've made where the whole point was you.</p>
+          <p class="rise" style="--ld:340ms">You are the softest part of my life, the place I go when the day has been too loud. I don't always say that out loud, so I grew you a garden instead.</p>
+          <p class="thanks-lead rise" style="--ld:420ms">Seven flowers, for seven things I don't say enough. Thank you for:</p>
+          <ul class="thanks">
+            <li style="--n:0">staying.</li>
+            <li style="--n:1">the quiet.</li>
+            <li style="--n:2">listening.</li>
+            <li style="--n:3">choosing me on ordinary days.</li>
+            <li style="--n:4">being gentle with me.</li>
+            <li style="--n:5">making me want to be better.</li>
+            <li style="--n:6">being exactly who you are.</li>
+          </ul>
+          <p class="letter-close rise" style="--ld:1000ms">Whatever grows here, grows for you.</p>
+        </div>
+        <div class="sign rise" style="--ld:1080ms">
+          <svg class="flourish" viewBox="0 0 132 22" aria-hidden="true"><path d="M3 15C22 4 38 18 55 11c16-6 30-9 47-2 9 4 17 6 27 3"/></svg>
+          <p class="signature">always, yours</p>
+        </div>
+        <p class="ps rise" style="--ld:1140ms"><b>P.S.</b>If a flower ever wilts, I'll grow you another.</p>
+        <svg class="colophon rise" style="--ld:1200ms" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M50 89V57M50 74C39 62 28 62 21 68c8 11 18 13 29 6ZM50 81c11-12 22-12 29-6-8 11-18 13-29 6Z" />
+          <path d="M50 18c-12 11-13 22 0 31 13-9 12-20 0-31ZM68 34c-16 0-23 8-20 23 15 3 23-4 20-23ZM67 58c-5-15-16-19-28-10 4 15 14 19 28 10ZM33 58c5-15 16-19 28-10-4 15-14 19-28 10ZM32 34c16 0 23 8 20 23-15 3-23-4-20-23Z" />
+          <circle cx="50" cy="50" r="3" />
+        </svg>
+      </div>
+      <div class="paper-bar">
+        <button class="paper-close" type="button" data-close-letter>Keep it</button>
+      </div>
+    </article>
   </dialog>
+
+  <dialog id="intro" aria-labelledby="intro-title" aria-describedby="intro-lede">
+    <div class="intro-panel">
+      <div class="intro-inner">
+        <svg class="intro-mark" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M50 89V57M50 74C39 62 28 62 21 68c8 11 18 13 29 6ZM50 81c11-12 22-12 29-6-8 11-18 13-29 6Z" />
+          <path d="M50 18c-12 11-13 22 0 31 13-9 12-20 0-31ZM68 34c-16 0-23 8-20 23 15 3 23-4 20-23ZM67 58c-5-15-16-19-28-10 4 15 14 19 28 10ZM33 58c5-15 16-19 28-10-4 15-14 19-28 10ZM32 34c16 0 23 8 20 23-15 3-23-4-20-23Z" />
+          <circle cx="50" cy="50" r="3" />
+        </svg>
+        <p class="intro-kicker">A garden at dusk</p>
+        <h2 id="intro-title" tabindex="-1">For Besa</h2>
+        <div class="intro-rule" aria-hidden="true"></div>
+        <p id="intro-lede">I don't always know how to say it. So I grew you a garden instead.</p>
+        <p id="intro-status" role="status" aria-atomic="true">Growing the first flower...</p>
+        <p id="intro-error" hidden role="alert">The first flower could not open.</p>
+        <button id="enter-garden" type="button" disabled>Step inside</button>
+        <button id="intro-retry" type="button" hidden>Try again</button>
+      </div>
+    </div>
+  </dialog>
+
   <p id="garden-status" class="sr-only" aria-live="polite" aria-atomic="true"></p>
   <p id="motion-status" class="sr-only" aria-live="polite" aria-atomic="true"></p>
   <p id="garden-error" hidden role="alert">The garden could not open. Please refresh the page to try again.</p>
@@ -501,19 +1221,10 @@
 
 <script>
 // ============================================================================
-// 1. WEBGL CONTEXT & DETERMINISTIC MATH UTILITIES
+// 0. CORE MATH & SHARED SCENE BUFFERS
 // ============================================================================
 const TAU = Math.PI * 2;
 const pageScript = document.currentScript.textContent;
-const cv = document.getElementById('gl');
-const gl = cv.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: false });
-const fx = document.getElementById('fx');
-const fxCtx = fx.getContext('2d');
-if (!gl || !fxCtx) {
-  document.getElementById('garden-error').hidden = false;
-  throw new Error('The flower garden could not initialize its drawing canvases.');
-}
-
 let _s = 20261110;
 function seedRng(s = 20261110) { _s = s >>> 0; }
 function rand() { _s = (_s * 1664525 + 1013904223) >>> 0; return _s / 4294967296; }
@@ -534,6 +1245,7 @@ function put(arr, p, c, v, seed, flag) {
   arr.push(p[0], p[1], p[2], c[0], c[1], c[2], v[0], v[1], v[2], seed, flag);
 }
 
+/* BUILDERS:BEGIN */
 function frame(center, axis) {
   const Z = norm(axis);
   let X = cross([0, 1, 0], Z);
@@ -1489,10 +2201,52 @@ function buildBouquetScene() {
   addLeaf([0.00, -1.68, -0.15], [0.02, 0.80, 0.58], 1.5, 0.88, 0.22);
   addConnections(5800, [1.0, 0.95, 0.95]);
 }
+// ============================================================================
+// 9. FLOWER REGISTRY (also used inside the scene worker)
+// ============================================================================
+const FLOWER_META = {
+  lily:      { label: 'Lily',          camW: 6.2, camY: 0.24, spanY: 2.15, spanX: 1.95, build: buildLilyScene },
+  rose:      { label: 'Garden rose',   camW: 7.2, camY: 0.26, spanY: 2.65, spanX: 2.45, build: buildRoseScene },
+  spider:    { label: 'Spider lily',   camW: 7.6, camY: 0.28, spanY: 2.85, spanX: 2.65, build: buildSpiderLilyScene },
+  sunflower: { label: 'Sunflower',     camW: 7.4, camY: 0.26, spanY: 2.75, spanX: 2.55, build: buildSunflowerScene },
+  lavender:  { label: 'Lavender',      camW: 7.4, camY: 0.26, spanY: 2.75, spanX: 2.45, build: buildLavenderScene },
+  hydrangea: { label: 'Hydrangea',     camW: 7.2, camY: 0.26, spanY: 2.65, spanX: 2.45, build: buildHydrangeaScene },
+  bouquet:   { label: 'Your bouquet',  camW: 7.8, camY: 0.28, spanY: 2.95, spanX: 2.75, build: buildBouquetScene }
+};
+/* BUILDERS:END */
+
+const FLOWER_NOTES = {
+  lily: 'For you.',
+  rose: 'Our ordinary days.',
+  spider: 'Only us.',
+  sunflower: 'Still, always.',
+  lavender: 'Here for you.',
+  hydrangea: 'More days together.'
+};
+const FLOWER_TINTS = {
+  lily: '#d99aab',
+  rose: '#df8995',
+  spider: '#cf7d74',
+  sunflower: '#dcae65',
+  lavender: '#a69aca',
+  hydrangea: '#83a9b5',
+  bouquet: '#dda77f'
+};
 
 // ============================================================================
-// 10. WEBGL SHADERS (WITH BLOOM UNFURL TRANSITION) & RENDER LOOP
+// 10. WEBGL RENDERER
 // ============================================================================
+const cv = document.getElementById('gl');
+const gl = cv.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: false });
+const fx = document.getElementById('fx');
+const fxCtx = fx.getContext('2d');
+
+if (!gl || !fxCtx) {
+  const errorEl = document.getElementById('garden-error');
+  errorEl.hidden = false;
+  throw new Error('The garden could not initialize its drawing canvases.');
+}
+
 const VS = `
 attribute vec3 aPos, aCol, aVec;
 attribute vec2 aSF;
@@ -1500,25 +2254,16 @@ uniform mat3 uR;
 uniform float uT, uF, uAsp, uPs, uAlpha, uBias, uHair, uCamW, uCamY, uBloom, uDir;
 varying vec4 vC;
 
-vec3 flow(vec3 p, float t) {
-  return vec3(
-    sin(p.y * 1.9 + t * 0.55) + 0.6 * sin(p.z * 3.1 + p.x * 1.3 + t * 0.37),
-    sin(p.x * 2.2 + t * 0.47 + 1.7) + 0.6 * sin(p.z * 2.7 - t * 0.41 + p.y * 0.9),
-    sin(p.x * 2.9 + p.y * 1.1 + t * 0.43) + 0.6 * sin(p.y * 2.5 - t * 0.52)
-  );
-}
-
 void main() {
   float s = aSF.x;
   float tip = aSF.y;
   vec3 p = aPos;
 
-  // Staggered botanical bloom unfurl: stems rise first, petals & filaments spiral open
+  // Staggered bloom: stems rise first, petals and filaments spiral open after.
   float radial = length(p.xz);
   float heightNorm = clamp((p.y + 2.65) / 4.2, 0.0, 1.0);
   float stagger = clamp(heightNorm * 0.34 + radial * 0.20 + s * 0.16, 0.0, 0.68);
   float b = clamp((uBloom - stagger) / max(0.001, 1.0 - stagger), 0.0, 1.0);
-  // Smooth ease-out-back overshoot so petals unfurl organically
   float inv = 1.0 - b;
   float unfurl = 1.0 - inv * inv * inv * (1.0 - 0.38 * sin(b * 3.14159265));
 
@@ -1531,28 +2276,23 @@ void main() {
   rel.y *= mix(0.14, 1.0, smoothstep(0.0, 0.85, unfurl));
   p = budAnchor + rel;
 
-  p += 0.042 * flow(p, uT);
-  p += 0.011 * flow(p * 3.7 + 4.0, uT * 1.9);
-  p += 0.0035 * vec3(
-    sin(uT * 2.3 + s * 90.0),
-    cos(uT * 2.9 + s * 70.0),
-    sin(uT * 1.7 + s * 50.0)
-  );
+  float breeze = sin(uT * 0.55 + p.y * 1.6 + s * 8.0);
+  p.x += 0.014 * breeze;
+  p.z += 0.008 * cos(uT * 0.42 + p.x * 1.4);
 
-  vec3 hv = aVec * uHair * (0.7 + 0.5 * sin(uT * 1.4 + s * 40.0));
-  hv += length(aVec) * 0.4 * vec3(
-    sin(uT * 2.1 + s * 61.0),
-    cos(uT * 1.7 + s * 47.0),
-    sin(uT * 1.3 + s * 29.0)
-  );
+  vec3 hv = aVec * uHair;
   p += tip * hv * unfurl;
 
   vec3 q = uR * p;
   float w = uCamW - q.z;
   gl_Position = vec4(q.x * uF / uAsp, (q.y + uCamY) * uF, (-q.z * 0.15 - uBias) * w, w);
-  gl_PointSize = uPs * (0.35 + 0.65 * unfurl) * uCamW / w;
   float fade = smoothstep(0.0, 0.35, b);
-  vC = vec4(aCol * (0.45 + 0.55 * fade), uAlpha * fade * (1.0 - 0.45 * tip));
+  // A slow sheen travels up the bloom while individual points twinkle.
+  float wave = 0.5 + 0.5 * sin(uT * 1.7 - heightNorm * 5.5 + s * 6.2831853);
+  float twinkle = 0.5 + 0.5 * sin(uT * 2.6 + s * 31.415927);
+  float sheen = 0.9 + 0.26 * wave * fade + 0.12 * twinkle * fade;
+  gl_PointSize = uPs * (0.35 + 0.65 * unfurl) * (0.93 + 0.13 * twinkle * fade) * uCamW / w;
+  vC = vec4(aCol * (0.45 + 0.55 * fade) * sheen, uAlpha * fade * (1.0 - 0.45 * tip));
 }
 `;
 
@@ -1609,128 +2349,67 @@ function bindBuf(o) {
   gl.enableVertexAttribArray(loc.aSF);  gl.vertexAttribPointer(loc.aSF,  2, gl.FLOAT, false, S, 36);
 }
 
-const FLOWER_META = {
-  lily:      { label: 'Lily',          camW: 6.2, camY: 0.24, spanY: 2.15, spanX: 1.95, build: buildLilyScene },
-  rose:      { label: 'Garden rose',   camW: 7.2, camY: 0.26, spanY: 2.65, spanX: 2.45, build: buildRoseScene },
-  spider:    { label: 'Spider lily',   camW: 7.6, camY: 0.28, spanY: 2.85, spanX: 2.65, build: buildSpiderLilyScene },
-  sunflower: { label: 'Sunflower',     camW: 7.4, camY: 0.26, spanY: 2.75, spanX: 2.55, build: buildSunflowerScene },
-  lavender:  { label: 'Lavender',      camW: 7.4, camY: 0.26, spanY: 2.75, spanX: 2.45, build: buildLavenderScene },
-  hydrangea: { label: 'Hydrangea',     camW: 7.2, camY: 0.26, spanY: 2.65, spanX: 2.45, build: buildHydrangeaScene },
-  bouquet:   { label: 'Your bouquet',  camW: 7.8, camY: 0.28, spanY: 2.95, spanX: 2.75, build: buildBouquetScene }
-};
-
-const FLOWER_KEYS = Object.keys(FLOWER_META).filter(key => key !== 'bouquet');
-const FLOWER_NOTES = {
-  lily: 'I started with one flower. Then I thought: Besa deserves a whole garden.',
-  rose: 'A rose seemed like the right place to say it plainly: I love you, Besa.',
-  spider: 'Then one flower became six. I kept going because I wanted all of them to be yours.',
-  sunflower: 'I hope this one makes you smile. I was thinking of you while I made it.',
-  lavender: 'This is your little pause. Take your time here; I made it for you.',
-  hydrangea: 'I put time into every flower. I hope you can feel that care when you see them together.'
-};
-const visitedFlowers = new Set();
-let currentFlower = 'lily';
-const badgeEl = document.getElementById('badge');
-const canvasEl = document.getElementById('gl');
-const motionToggleEl = document.getElementById('motion-toggle');
-const motionIconEl = document.getElementById('motion-icon');
+// ============================================================================
+// 11. UI STATE
+// ============================================================================
+const motionToggleEl = document.getElementById('pause');
 const motionStatusEl = document.getElementById('motion-status');
 const gardenStatusEl = document.getElementById('garden-status');
-const openingDialogEl = document.getElementById('opening-screen');
-const openingTitleEl = document.getElementById('opening-title');
-const openingStatusEl = document.getElementById('opening-status');
-const openingErrorEl = document.getElementById('opening-error');
+const stageStatusEl = document.getElementById('stage-status');
+const storyEl = document.getElementById('story');
+const chapters = Array.from(document.querySelectorAll('.chapter'));
+const ticks = Array.from(document.querySelectorAll('#ticks .tick'));
+const ticksEl = document.getElementById('ticks');
+const prevButton = document.getElementById('previous-chapter');
+const nextButton = document.getElementById('next-chapter');
+const introDialogEl = document.getElementById('intro');
+const introTitleEl = document.getElementById('intro-title');
+const introStatusEl = document.getElementById('intro-status');
+const introErrorEl = document.getElementById('intro-error');
 const enterGardenEl = document.getElementById('enter-garden');
-const openingRetryEl = document.getElementById('opening-retry');
+const introRetryEl = document.getElementById('intro-retry');
+const letterDialogEl = document.getElementById('letter');
+const openLetterEl = document.getElementById('open-letter');
+const badgeEl = document.getElementById('badge');
 const notePreviewEl = document.getElementById('note-preview');
-const flowerNavigationEl = document.getElementById('flower-navigation');
-const progressEl = document.getElementById('progress');
-const gatherButtonEl = document.getElementById('gather-button');
-const letterButtonEl = document.getElementById('letter-button');
-const gardenHintEl = document.getElementById('garden-hint');
-const letterDialogEl = document.getElementById('letter-dialog');
-const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let paused = true;
+const flowerLoadingEl = document.getElementById('flower-loading');
 
-// Bloom transition state machine: 'closing' -> swap -> 'opening' -> 'idle'
+let activeChapterIndex = 0;
+let currentFlower = 'lily';
+let gardenReady = false;
+let entered = false;
+let paused = true;
+let drift = 0;
+let driftTarget = 0;
+let stageStatusTimer;
+
+const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const phoneQuality = matchMedia('(max-width: 48em), (pointer: coarse)').matches;
+
 const bloom = {
   phase: 'waiting',
-  progress: 1.0,
+  progress: 0,
   pendingKey: null,
   dir: 1.0
 };
 
-const phoneQuality = matchMedia('(max-width: 48em), (pointer: coarse)').matches;
 const pendingScenes = new Map();
 const sceneCache = new Map();
 let sceneWorker;
 let workerUrl;
 let renderScheduled = false;
-let gardenReady = false;
-let W, H, DPR;
+let W = 1, H = 1, DPR = 1;
 let t = 0, last = performance.now();
-const frameInterval = phoneQuality ? 1000 / 45 : 1000 / 60;
+const frameInterval = phoneQuality ? 1000 / 32 : 1000 / 60;
 
-function requestRender() {
-  if (renderScheduled || document.hidden) return;
-  renderScheduled = true;
-  requestAnimationFrame(frameLoop);
-}
-
-function showGardenError(message) {
-  if (!gardenReady) {
-    openingStatusEl.textContent = 'The garden could not finish opening.';
-    openingErrorEl.textContent = message;
-    openingErrorEl.hidden = false;
-    enterGardenEl.hidden = true;
-    openingRetryEl.hidden = false;
-    return;
-  }
-  const errorEl = document.getElementById('garden-error');
-  errorEl.textContent = message;
-  errorEl.hidden = false;
-}
-
-function cacheScene(key, scene) {
-  sceneCache.delete(key);
-  sceneCache.set(key, scene);
-  while (sceneCache.size > 2) {
-    sceneCache.delete(sceneCache.keys().next().value);
-  }
-}
-
-function requestScene(key) {
-  if (sceneCache.has(key)) {
-    const scene = sceneCache.get(key);
-    cacheScene(key, scene);
-    return Promise.resolve(scene);
-  }
-  if (pendingScenes.has(key)) return pendingScenes.get(key).promise;
-  if (!sceneWorker) return Promise.reject(new Error('The flower worker is unavailable.'));
-
-  let resolveScene, rejectScene;
-  const promise = new Promise((resolve, reject) => {
-    resolveScene = resolve;
-    rejectScene = reject;
-  });
-  pendingScenes.set(key, { promise, resolve: resolveScene, reject: rejectScene });
-  sceneWorker.postMessage({
-    key,
-    seed: 20261110,
-    detailQuality: phoneQuality ? 0.05 : 0.12,
-    pointKeep: 0.95,
-    lineKeep: phoneQuality ? 0.85 : 0.9
-  });
-  return promise;
-}
-
+// ============================================================================
+// 12. SCENE WORKER
+// ============================================================================
 function createSceneWorker() {
-  const functionsStart = pageScript.indexOf('function frame(');
-  const functionsEnd = pageScript.indexOf('// ============================================================================\n// 10. WEBGL SHADERS');
-  const metaStart = pageScript.indexOf('const FLOWER_META = {');
-  const metaEnd = pageScript.indexOf('\n};', metaStart) + 3;
-  if (functionsStart < 0 || functionsEnd < 0 || metaStart < 0 || metaEnd < 3) {
-    throw new Error('The flower worker could not read the flower builders.');
+  const buildersStart = pageScript.indexOf('/* BUILDERS:BEGIN */');
+  const buildersEnd = pageScript.indexOf('/* BUILDERS:END */');
+  if (buildersStart < 0 || buildersEnd < 0) {
+    throw new Error('The flower builders could not be read.');
   }
 
   const prelude = `
@@ -1748,7 +2427,9 @@ function createSceneWorker() {
     const LIGHT = norm([-0.35, 0.55, 0.78]);
     const qualityCount = count => Math.max(1, Math.floor(count * detailQuality));
     let PTS = [], HAIR = [], FIL = [], CONN = [], surfSamples = [];
-    function clearBuffers() { PTS = []; HAIR = []; FIL = []; CONN = []; surfSamples = []; }
+    function clearBuffers() {
+      PTS = []; HAIR = []; FIL = []; CONN = []; surfSamples = [];
+    }
     function put(arr, p, c, v, seed, flag) {
       arr.push(p[0], p[1], p[2], c[0], c[1], c[2], v[0], v[1], v[2], seed, flag);
     }
@@ -1791,8 +2472,7 @@ function createSceneWorker() {
     self.postMessage({ ready: true });
   `;
   const workerSource = prelude
-    + pageScript.slice(functionsStart, functionsEnd)
-    + pageScript.slice(metaStart, metaEnd)
+    + pageScript.slice(buildersStart, buildersEnd)
     + packer;
   workerUrl = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
   sceneWorker = new Worker(workerUrl);
@@ -1824,186 +2504,341 @@ function createSceneWorker() {
       pending.reject(new Error('The flower worker stopped unexpectedly.'));
     }
     pendingScenes.clear();
-    showGardenError('The flowers could not open on this browser. Refresh the page to try again.');
+    showGardenError('The flowers could not open. Refresh the page to try again.');
   });
+}
+
+function cacheScene(key, scene) {
+  sceneCache.delete(key);
+  sceneCache.set(key, scene);
+  while (sceneCache.size > 2) {
+    sceneCache.delete(sceneCache.keys().next().value);
+  }
+}
+
+function requestScene(key) {
+  if (sceneCache.has(key)) {
+    const scene = sceneCache.get(key);
+    cacheScene(key, scene);
+    return Promise.resolve(scene);
+  }
+  if (pendingScenes.has(key)) return pendingScenes.get(key).promise;
+  if (!sceneWorker) return Promise.reject(new Error('The flower worker is unavailable.'));
+
+  let resolveScene, rejectScene;
+  const promise = new Promise((resolve, reject) => {
+    resolveScene = resolve;
+    rejectScene = reject;
+  });
+  pendingScenes.set(key, { promise, resolve: resolveScene, reject: rejectScene });
+  sceneWorker.postMessage({
+    key,
+    seed: 20261110,
+    detailQuality: phoneQuality ? 0.06 : 0.16,
+    pointKeep: phoneQuality ? 0.9 : 0.96,
+    lineKeep: phoneQuality ? 0.72 : 0.92
+  });
+  return promise;
+}
+
+// ============================================================================
+// 13. STAGE GLUE
+// ============================================================================
+function requestRender() {
+  if (renderScheduled || document.hidden) return;
+  renderScheduled = true;
+  requestAnimationFrame(frameLoop);
+}
+
+function showGardenError(message) {
+  if (!gardenReady) {
+    introStatusEl.textContent = 'The garden could not open.';
+    introErrorEl.textContent = message;
+    introErrorEl.hidden = false;
+    enterGardenEl.hidden = true;
+    introRetryEl.hidden = false;
+    return;
+  }
+  const errorEl = document.getElementById('garden-error');
+  errorEl.textContent = message;
+  errorEl.hidden = false;
+}
+
+function setStageStatus(message) {
+  clearTimeout(stageStatusTimer);
+  if (!message) {
+    stageStatusEl.classList.remove('is-visible');
+    return;
+  }
+  stageStatusEl.textContent = message;
+  stageStatusEl.classList.add('is-visible');
+  stageStatusTimer = window.setTimeout(() => stageStatusEl.classList.remove('is-visible'), 2600);
 }
 
 function applyFlowerGeometry(key, scene) {
   const meta = FLOWER_META[key];
   if (!meta || !scene) return;
+  document.documentElement.style.setProperty('--flower-tint', FLOWER_TINTS[key] || FLOWER_TINTS.lily);
   currentFlower = key;
   badgeEl.textContent = meta.label;
-  canvasEl.setAttribute('aria-label', `${meta.label}, a point-line flower illustration in Besa's garden`);
-  const isBouquet = key === 'bouquet';
-  if (!isBouquet) visitedFlowers.add(key);
-  notePreviewEl.textContent = isBouquet
-    ? 'Six flowers, all for you. And beneath every one, the same thing I want you to know: I love you.'
+  cv.setAttribute('aria-label', `${meta.label}, a point-line flower grown for Besa`);
+  notePreviewEl.textContent = key === 'bouquet'
+    ? 'All my flowers. All my love.'
     : FLOWER_NOTES[key];
-  progressEl.textContent = isBouquet
-    ? 'Your six flowers, together'
-    : `${FLOWER_KEYS.indexOf(key) + 1} of ${FLOWER_KEYS.length} flowers`;
-  const allFlowersFound = visitedFlowers.size === FLOWER_KEYS.length;
-  flowerNavigationEl.hidden = isBouquet || allFlowersFound;
-  gatherButtonEl.hidden = !allFlowersFound || isBouquet;
-  letterButtonEl.hidden = !isBouquet;
+  flowerLoadingEl.hidden = true;
+  document.getElementById('bloom-info').setAttribute('aria-busy', 'false');
 
   uploadBuf(B.pts, scene.pts);
   uploadBuf(B.hair, scene.hair);
   uploadBuf(B.fil, scene.fil);
   uploadBuf(B.conn, scene.conn);
-  document.getElementById('bloom-info').setAttribute('aria-busy', 'false');
-  document.getElementById('flower-loading').hidden = true;
-  gardenStatusEl.textContent = isBouquet
-    ? 'All six flowers have gathered into Besa’s bouquet.'
-    : `${meta.label}. ${visitedFlowers.size} of ${FLOWER_KEYS.length} flowers explored.`;
+  gardenStatusEl.textContent = key === 'bouquet' ? 'The bouquet is complete.' : `${meta.label} is blooming.`;
+  setStageStatus('');
+  requestRender();
+}
+
+function revealScene(key, scene) {
+  if (prefersReducedMotion.matches) {
+    bloom.progress = 1.0;
+    bloom.phase = 'idle';
+  } else {
+    bloom.progress = 0.0;
+    bloom.phase = 'opening';
+  }
+  bloom.pendingKey = null;
+  applyFlowerGeometry(key, scene);
   requestRender();
 }
 
 function transitionToFlower(key, dir = 1.0) {
   if (!FLOWER_META[key]) return;
-  if (key === currentFlower && (bloom.phase === 'idle' || paused) && gardenReady) {
+  if (key === currentFlower && !bloom.pendingKey && entered) return;
+  if (key === currentFlower && bloom.pendingKey) {
+    bloom.pendingKey = null;
+    bloom.progress = 1.0;
+    bloom.phase = 'idle';
+    flowerLoadingEl.hidden = true;
+    document.getElementById('bloom-info').setAttribute('aria-busy', 'false');
+    setStageStatus('');
+    requestRender();
     return;
   }
+
   bloom.dir = dir;
   bloom.pendingKey = key;
   document.getElementById('bloom-info').setAttribute('aria-busy', 'true');
+
   if (sceneCache.has(key)) {
-    if (paused) {
-      applyFlowerGeometry(key, sceneCache.get(key));
-      bloom.pendingKey = null;
-      bloom.phase = 'idle';
-      bloom.progress = 1.0;
-    } else {
-      bloom.phase = 'closing';
-    }
-    requestRender();
+    revealScene(key, sceneCache.get(key));
     return;
   }
-  bloom.phase = 'waiting';
-  const loadingMessage = `Opening the ${FLOWER_META[key].label.toLowerCase()}…`;
-  document.getElementById('flower-loading').textContent = loadingMessage;
-  document.getElementById('flower-loading').hidden = false;
-  gardenStatusEl.textContent = loadingMessage;
+
+  flowerLoadingEl.hidden = false;
+  document.getElementById('bloom-info').setAttribute('aria-busy', 'true');
+  setStageStatus(key === 'bouquet' ? 'Gathering the bouquet' : `Opening the ${FLOWER_META[key].label.toLowerCase()}`);
   requestScene(key).then(scene => {
     if (bloom.pendingKey !== key) return;
-    if (paused) {
-      applyFlowerGeometry(key, scene);
-      bloom.pendingKey = null;
-      bloom.phase = 'idle';
-      bloom.progress = 1.0;
-    } else {
-      bloom.phase = 'closing';
-    }
-    requestRender();
+    revealScene(key, scene);
   }).catch(() => {
     if (bloom.pendingKey === key) {
-      bloom.phase = gardenReady ? 'idle' : 'waiting';
+      bloom.pendingKey = null;
+      bloom.phase = 'idle';
+      flowerLoadingEl.hidden = true;
       document.getElementById('bloom-info').setAttribute('aria-busy', 'false');
-      document.getElementById('flower-loading').hidden = true;
+      setStageStatus('');
       showGardenError('This flower could not open. Refresh the page to try again.');
     }
   });
 }
 
-function stepFlower(delta) {
-  const currentKey = bloom.pendingKey || currentFlower;
-  const idx = Math.max(0, FLOWER_KEYS.indexOf(currentKey));
-  const nextIdx = (idx + delta + FLOWER_KEYS.length) % FLOWER_KEYS.length;
-  transitionToFlower(FLOWER_KEYS[nextIdx], delta >= 0 ? 1.0 : -1.0);
+// ============================================================================
+// 14. CHAPTERS, SCROLL & NAVIGATION
+// ============================================================================
+// Split each heading into words so they can rise one after another.
+for (const heading of document.querySelectorAll('[data-split]')) {
+  const words = heading.textContent.trim().split(/\s+/);
+  heading.textContent = '';
+  words.forEach((word, index) => {
+    const outer = document.createElement('span');
+    outer.className = 'word';
+    outer.style.setProperty('--i', String(index));
+    const inner = document.createElement('span');
+    inner.textContent = word;
+    outer.appendChild(inner);
+    heading.appendChild(outer);
+    if (index < words.length - 1) heading.appendChild(document.createTextNode(' '));
+  });
 }
 
-document.getElementById('previous-flower').addEventListener('click', () => stepFlower(-1));
-document.getElementById('next-flower').addEventListener('click', () => stepFlower(1));
-gatherButtonEl.addEventListener('click', () => {
-  createPollenBurst(W / 2, H * 0.44, 34);
-  transitionToFlower('bouquet');
-});
-letterButtonEl.addEventListener('click', () => {
-  letterDialogEl.showModal();
-  document.getElementById('letter-title').focus();
-});
-document.getElementById('restart-garden').addEventListener('click', () => {
-  letterDialogEl.close();
-  visitedFlowers.clear();
-  flowerNavigationEl.hidden = false;
-  gatherButtonEl.hidden = true;
-  letterButtonEl.hidden = true;
-  transitionToFlower('lily');
-  document.getElementById('next-flower').focus();
+function updateNav() {
+  ticks.forEach((tick, index) => {
+    tick.classList.toggle('is-current', index === activeChapterIndex);
+    tick.classList.toggle('is-past', index < activeChapterIndex);
+  });
+  ticksEl.setAttribute('aria-valuenow', String(activeChapterIndex + 1));
+  ticksEl.setAttribute('aria-valuetext', `Chapter ${activeChapterIndex + 1} of ${chapters.length}`);
+  prevButton.disabled = activeChapterIndex === 0;
+  nextButton.disabled = activeChapterIndex === chapters.length - 1;
+}
+
+function showChapter(index) {
+  const target = Math.max(0, Math.min(chapters.length - 1, index));
+  chapters[target].scrollIntoView({
+    behavior: prefersReducedMotion.matches ? 'auto' : 'smooth',
+    block: 'start'
+  });
+}
+
+function activateChapter(index) {
+  const chapter = chapters[index];
+  if (!chapter || activeChapterIndex === index) return;
+  const previousIndex = activeChapterIndex;
+  activeChapterIndex = index;
+  chapters.forEach((item, i) => {
+    item.classList.toggle('is-active', i === index);
+    item.setAttribute('aria-hidden', String(i !== index));
+  });
+  updateNav();
+  updateDriftTarget();
+  const flower = chapter.dataset.flower;
+  if (flower && flower !== (bloom.pendingKey || currentFlower)) {
+    transitionToFlower(flower, index >= previousIndex ? 1 : -1);
+  }
+}
+
+const chapterObserver = new IntersectionObserver(entries => {
+  const visible = entries
+    .filter(entry => entry.isIntersecting)
+    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+  if (visible) activateChapter(Number(visible.target.dataset.index));
+}, { root: storyEl, rootMargin: '-26% 0px -26% 0px', threshold: [0.15, 0.4, 0.7] });
+chapters.forEach(chapter => chapterObserver.observe(chapter));
+
+// The flower drifts upward as the story progresses, and sways with it.
+let storyProgress = 0;
+function updateDriftTarget() {
+  if (prefersReducedMotion.matches) {
+    storyProgress = 0;
+    driftTarget = 0;
+    return;
+  }
+  const max = storyEl.scrollHeight - storyEl.clientHeight;
+  const progress = max > 0 ? clamp(storyEl.scrollTop / max) : 0;
+  storyProgress = progress;
+  driftTarget = -progress * 34;
+}
+
+// Scroll speed feeds the flower's lean; it springs back in the render loop.
+let scrollVel = 0;
+let lastScrollTop = 0;
+let lastScrollAt = performance.now();
+storyEl.addEventListener('scroll', () => {
+  const now = performance.now();
+  const top = storyEl.scrollTop;
+  const span = Math.max(16, now - lastScrollAt);
+  scrollVel += (((top - lastScrollTop) / span) * 1000 - scrollVel) * 0.5;
+  lastScrollTop = top;
+  lastScrollAt = now;
+  updateDriftTarget();
+  if (!paused) requestRender();
+}, { passive: true });
+
+prevButton.addEventListener('click', () => showChapter(activeChapterIndex - 1));
+nextButton.addEventListener('click', () => showChapter(activeChapterIndex + 1));
+
+// ============================================================================
+// 15. INTRO CURTAIN & MOTION CONTROL
+// ============================================================================
+function updateMotionControl(announce = false) {
+  motionToggleEl.setAttribute('aria-pressed', String(paused));
+  motionToggleEl.setAttribute('aria-label', paused ? 'Resume the flower animation' : 'Pause the flower animation');
+  if (announce) motionStatusEl.textContent = paused ? 'Flower animation paused' : 'Flower animation resumed';
+  if (!paused) last = performance.now();
+  requestRender();
+}
+
+motionToggleEl.addEventListener('click', () => {
+  paused = !paused;
+  updateMotionControl(true);
 });
 
 function enterGarden() {
-  if (!gardenReady || !openingDialogEl.open) return;
-  openingDialogEl.classList.add('is-leaving');
-  if (prefersReducedMotion.matches) {
-    closeOpening();
-    return;
-  }
-  const finishOpening = event => {
-    if (event.target === openingDialogEl && event.propertyName === 'opacity') {
-      openingDialogEl.removeEventListener('transitionend', finishOpening);
-      closeOpening();
-    }
-  };
-  openingDialogEl.addEventListener('transitionend', finishOpening);
-  window.setTimeout(() => {
-    openingDialogEl.removeEventListener('transitionend', finishOpening);
-    closeOpening();
-  }, 500);
-}
-
-function closeOpening() {
-  if (!openingDialogEl.open) return;
-  openingDialogEl.close();
-  if (!prefersReducedMotion.matches) paused = false;
+  if (!gardenReady || !introDialogEl.open) return;
+  entered = true;
+  introDialogEl.classList.add('is-leaving');
+  paused = prefersReducedMotion.matches;
   updateMotionControl();
-  document.getElementById('next-flower').focus();
+
+  const firstChapter = chapters[0];
+  firstChapter.classList.remove('is-active');
+  window.setTimeout(() => {
+    if (introDialogEl.open) introDialogEl.close();
+    firstChapter.classList.add('is-active');
+    bloom.phase = prefersReducedMotion.matches ? 'idle' : 'opening';
+    bloom.progress = prefersReducedMotion.matches ? 1.0 : 0.0;
+    requestRender();
+    storyEl.focus({ preventScroll: true });
+  }, prefersReducedMotion.matches ? 0 : 900);
 }
 
 enterGardenEl.addEventListener('click', enterGarden);
-openingRetryEl.addEventListener('click', () => location.reload());
-openingDialogEl.addEventListener('cancel', event => {
-  if (!gardenReady) event.preventDefault();
-  else {
-    event.preventDefault();
-    closeOpening();
-  }
-});
-openingDialogEl.addEventListener('close', () => {
-  document.getElementById('next-flower').focus();
+introRetryEl.addEventListener('click', () => location.reload());
+introDialogEl.addEventListener('cancel', event => {
+  event.preventDefault();
+  enterGarden();
 });
 
-openingDialogEl.showModal();
-openingTitleEl.focus({ preventScroll: true });
+introDialogEl.showModal();
+introTitleEl.focus({ preventScroll: true });
+updateMotionControl();
 
-try {
-  createSceneWorker();
-} catch (error) {
-  console.error(error);
-  showGardenError('The flowers could not open on this browser. Refresh the page to try again.');
+// ============================================================================
+// 16. THE LETTER
+// ============================================================================
+const keepLetterBtn = letterDialogEl.querySelector('.paper-close');
+function openLetter() {
+  keepLetterBtn.disabled = false;
+  if (!letterDialogEl.open) letterDialogEl.showModal();
 }
-requestScene('lily').then(scene => {
-  gardenReady = true;
-  openingStatusEl.textContent = 'The first bloom is ready whenever you are.';
-  enterGardenEl.disabled = false;
-  enterGardenEl.textContent = 'Open the garden';
-  const firstKey = bloom.pendingKey || 'lily';
-  if (firstKey === 'lily') {
-    applyFlowerGeometry('lily', scene);
-    bloom.phase = prefersReducedMotion.matches ? 'idle' : 'opening';
-    bloom.progress = prefersReducedMotion.matches ? 1.0 : 0.58;
-    bloom.pendingKey = null;
-  } else {
-    transitionToFlower(firstKey, bloom.dir);
+function closeLetter() {
+  if (letterDialogEl.open) letterDialogEl.close();
+}
+// "Keep it" is the affirming close: the sheet settles into the garden and a
+// burst of hearts is released from where it was. The top-right close control
+// and Escape stay quiet.
+function keepLetter() {
+  const paper = letterDialogEl.querySelector('.paper');
+  const rect = paper.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const release = () => {
+    paper.classList.remove('is-keeping');
+    closeLetter();
+    spawnHeartBurst(cx, cy);
+  };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    release();
+    return;
   }
-}).catch(error => {
-  console.error(error);
-  showGardenError('The flowers could not open on this browser. Refresh the page to try again.');
+  keepLetterBtn.disabled = true;
+  paper.classList.add('is-keeping');
+  window.setTimeout(release, 430);
+}
+openLetterEl.addEventListener('click', openLetter);
+letterDialogEl.querySelector('.paper-x').addEventListener('click', closeLetter);
+keepLetterBtn.addEventListener('click', keepLetter);
+letterDialogEl.addEventListener('click', event => {
+  if (event.target === letterDialogEl) closeLetter();
+});
+letterDialogEl.addEventListener('close', () => {
+  if (entered) openLetterEl.focus({ preventScroll: true });
 });
 
-// Viewport & Responsive Sizing
+// ============================================================================
+// 17. VIEWPORT, AMBIENT PARTICLES & RENDER LOOP
+// ============================================================================
 function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, phoneQuality ? 1.25 : 1.75);
+  DPR = Math.min(window.devicePixelRatio || 1, phoneQuality ? 2 : 1.75);
   W = innerWidth;
   H = innerHeight;
   cv.width = W * DPR;
@@ -2017,39 +2852,127 @@ function resize() {
 addEventListener('resize', resize);
 resize();
 
-// Mouse, Touch Drag & Pinch-to-Zoom Controls
-const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-const zoom = { cur: 1.0, target: 1.0 };
-let isDragging = false, lastX = 0, lastY = 0, pinchDist = 0;
-let pointerGesture = null;
 let gardenTime = 0;
-const fireflies = Array.from({ length: phoneQuality ? 5 : 12 }, (_, i) => ({
-  x: (i * 0.61803398875 + 0.13) % 1,
-  y: (i * 0.38196601125 + 0.17) % 1,
-  phase: i * 1.71,
-  size: 1.2 + (i % 3) * 0.45
-}));
-const pollen = [];
+let sway = 0;
 
-function createPollenBurst(x, y, count = 14) {
-  const colors = ['#f3c8bf', '#f4dfac', '#fff0d7'];
+const petalCount = phoneQuality ? 9 : 15;
+const petals = Array.from({ length: petalCount }, (_, i) => ({
+  x: (i * 0.61803398875 + 0.11) % 1,
+  y: (i * 0.38196601125 + 0.07) % 1,
+  size: rnd(4.5, 9.5),
+  spin: rnd(-0.5, 0.5),
+  rot: rnd(0, TAU),
+  fall: rnd(0.008, 0.022),
+  sway: rnd(0.4, 1.1),
+  phase: rnd(0, TAU),
+  alpha: rnd(0.14, 0.34),
+  warm: i % 3 !== 0
+}));
+
+const fireflies = Array.from({ length: phoneQuality ? 3 : 7 }, (_, i) => ({
+  x: (i * 0.61803398875 + 0.21) % 1,
+  y: (i * 0.38196601125 + 0.31) % 1,
+  phase: i * 1.71,
+  size: 1.1 + (i % 3) * 0.4
+}));
+
+// ============================================================================
+// KEPT-HEARTS BURST — released when "Keep it" closes the letter
+// ============================================================================
+const keptHearts = [];
+let heartFlash = null;
+const HEART_COLORS = [
+  [244, 148, 170], // rose
+  [232, 106, 130], // crimson
+  [244, 197, 168], // peach
+  [220, 174, 118], // gold
+  [251, 241, 230]  // cream
+];
+
+function heartPath(ctx, s) {
+  ctx.beginPath();
+  ctx.moveTo(0, s * 0.5);
+  ctx.bezierCurveTo(s * 1.05, -s * 0.12, s * 0.58, -s * 0.95, 0, -s * 0.36);
+  ctx.bezierCurveTo(-s * 0.58, -s * 0.95, -s * 1.05, -s * 0.12, 0, s * 0.5);
+  ctx.closePath();
+}
+
+function addKeptHeart(o) {
+  keptHearts.push(Object.assign({
+    x: 0, y: 0, vx: 0, vy: 0, size: 8, rot: 0, spin: 0,
+    phase: rnd(0, TAU), age: 0, life: 2, color: HEART_COLORS[0],
+    hero: false, popped: false, still: false
+  }, o));
+}
+
+function spawnHeartBurst(cx, cy) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (reduced) {
+    // A quiet ring of hearts that only fades in and out, with no movement.
+    for (let i = 0; i < 7; i++) {
+      const a = -Math.PI / 2 + (i - 3) * 0.5;
+      const d = Math.min(W, H) * 0.17;
+      addKeptHeart({
+        x: cx + Math.cos(a) * d,
+        y: cy + Math.sin(a) * d,
+        size: rnd(7, 11),
+        rot: rnd(-0.3, 0.3),
+        life: 1.6,
+        still: true,
+        color: HEART_COLORS[i % HEART_COLORS.length]
+      });
+    }
+    requestRender();
+    return;
+  }
+
+  heartFlash = { x: cx, y: cy, age: 0, life: 0.7 };
+
+  // The fountain: hearts spray out and arc upward under gravity.
+  const count = phoneQuality ? 24 : 34;
   for (let i = 0; i < count; i++) {
-    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
-    const speed = 24 + Math.random() * 48;
-    pollen.push({
-      x,
-      y,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - 16,
-      size: 2 + Math.random() * 3,
-      rotation: Math.random() * Math.PI,
-      spin: (Math.random() - 0.5) * 2.4,
-      age: 0,
-      life: 1.2 + Math.random() * 0.7,
-      color: colors[i % colors.length]
+    const ang = -Math.PI / 2 + rnd(-1.95, 1.95);
+    const speed = rnd(150, 430);
+    addKeptHeart({
+      x: cx + rnd(-14, 14),
+      y: cy + rnd(-10, 10),
+      vx: Math.cos(ang) * speed,
+      vy: Math.sin(ang) * speed,
+      size: rnd(phoneQuality ? 5.5 : 7, phoneQuality ? 12 : 16),
+      rot: rnd(-0.5, 0.5),
+      spin: rnd(-1.7, 1.7),
+      life: rnd(1.7, 3),
+      color: HEART_COLORS[i % HEART_COLORS.length]
+    });
+  }
+
+  // Hero hearts: gold-ringed, they drift up, beat twice, then pop into minis.
+  const heroes = phoneQuality ? 1 : 2;
+  for (let i = 0; i < heroes; i++) {
+    const ang = -Math.PI / 2 + (i === 0 ? -0.5 : 0.55);
+    addKeptHeart({
+      x: cx + (i === 0 ? -26 : 30),
+      y: cy + 14,
+      vx: Math.cos(ang) * 120,
+      vy: Math.sin(ang) * 150,
+      size: 24 + i * 5,
+      rot: rnd(-0.16, 0.16),
+      spin: rnd(-0.25, 0.25),
+      life: 2.15,
+      hero: true,
+      color: HEART_COLORS[1]
     });
   }
   requestRender();
+}
+
+function drawPetal(ctx, size) {
+  ctx.beginPath();
+  ctx.moveTo(0, -size);
+  ctx.bezierCurveTo(size * 0.95, -size * 0.45, size * 0.72, size * 0.78, 0, size);
+  ctx.bezierCurveTo(-size * 0.72, size * 0.78, -size * 0.95, -size * 0.45, 0, -size);
+  ctx.fill();
 }
 
 function drawGardenEffects(dt) {
@@ -2057,217 +2980,170 @@ function drawGardenEffects(dt) {
   if (!paused && !document.hidden) gardenTime += dt;
   const time = gardenTime;
 
+  // Drifting petals pick up a breeze from the scroll.
+  const wind = prefersReducedMotion.matches ? 1 : 1 + Math.min(2.4, Math.abs(scrollVel) / 850);
+  for (const petal of petals) {
+    const x = petal.x * W + Math.sin(time * petal.sway + petal.phase) * (26 + (wind - 1) * 34);
+    const y = petal.y * H + Math.cos(time * petal.sway * 0.6 + petal.phase) * 14;
+    fxCtx.save();
+    fxCtx.translate(x, y);
+    fxCtx.rotate(petal.rot + time * petal.spin * wind);
+    fxCtx.globalCompositeOperation = 'lighter';
+    fxCtx.fillStyle = petal.warm
+      ? `rgba(244, 197, 168, ${petal.alpha})`
+      : `rgba(232, 214, 226, ${petal.alpha * 0.85})`;
+    drawPetal(fxCtx, petal.size);
+    fxCtx.restore();
+    if (!paused) petal.y = (petal.y + petal.fall * wind * dt) % 1.08;
+  }
+
+  // Warm dust motes
   fxCtx.save();
   fxCtx.globalCompositeOperation = 'lighter';
   for (const light of fireflies) {
-    const x = light.x * W + Math.sin(time * 0.36 + light.phase) * 15;
-    const y = light.y * H + Math.cos(time * 0.27 + light.phase) * 12;
-    const glow = paused ? 0.36 : 0.20 + (Math.sin(time * 1.2 + light.phase) + 1) * 0.12;
+    const x = light.x * W + Math.sin(time * 0.33 + light.phase) * 18;
+    const y = light.y * H + Math.cos(time * 0.25 + light.phase) * 14;
+    const glow = paused ? 0.28 : 0.14 + (Math.sin(time * 1.05 + light.phase) + 1) * 0.11;
     fxCtx.beginPath();
-    fxCtx.fillStyle = `rgba(255, 221, 175, ${glow})`;
-    fxCtx.shadowColor = 'rgba(255, 205, 155, 0.72)';
-    fxCtx.shadowBlur = phoneQuality ? 4 : 12;
+    fxCtx.fillStyle = `rgba(255, 224, 184, ${glow})`;
+    fxCtx.shadowColor = 'rgba(255, 205, 155, 0.7)';
+    fxCtx.shadowBlur = phoneQuality ? 4 : 7;
     fxCtx.arc(x, y, light.size, 0, TAU);
     fxCtx.fill();
   }
+  fxCtx.restore();
 
-  for (let i = pollen.length - 1; i >= 0; i--) {
-    const petal = pollen[i];
-    if (!paused && !document.hidden) {
-      petal.age += dt;
-      petal.x += petal.vx * dt;
-      petal.y += petal.vy * dt;
-      petal.vy -= 9 * dt;
-      petal.rotation += petal.spin * dt;
+  // Hearts released by "Keep it"
+  if (heartFlash) {
+    heartFlash.age += dt;
+    if (heartFlash.age >= heartFlash.life) {
+      heartFlash = null;
+    } else {
+      const f = heartFlash;
+      const p = f.age / f.life;
+      const r = Math.min(W, H) * (0.2 + p * 0.55);
+      const a = (1 - p) * (1 - p) * 0.4;
+      const g = fxCtx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+      g.addColorStop(0, `rgba(255, 216, 192, ${a})`);
+      g.addColorStop(0.4, `rgba(238, 152, 158, ${a * 0.45})`);
+      g.addColorStop(1, 'rgba(220, 174, 118, 0)');
+      fxCtx.save();
+      fxCtx.globalCompositeOperation = 'lighter';
+      fxCtx.fillStyle = g;
+      fxCtx.fillRect(f.x - r, f.y - r, r * 2, r * 2);
+      fxCtx.restore();
     }
-    const opacity = Math.max(0, 1 - petal.age / petal.life);
-    if (opacity <= 0) {
-      pollen.splice(i, 1);
-      continue;
+  }
+
+  for (let i = keptHearts.length - 1; i >= 0; i--) {
+    const h = keptHearts[i];
+    h.age += dt;
+    if (h.age >= h.life) { keptHearts.splice(i, 1); continue; }
+
+    if (!h.still) {
+      if (h.hero) {
+        h.x += (h.vx + Math.sin(h.age * 1.7 + h.phase) * 26) * dt;
+        h.y += h.vy * dt;
+        // Two heartbeats, then the hero pops into a ring of small hearts.
+        if (h.age >= 1.7 && !h.popped) {
+          h.popped = true;
+          for (let j = 0; j < 9; j++) {
+            const a = (j / 9) * TAU + rnd(-0.22, 0.22);
+            const sp = rnd(70, 240);
+            addKeptHeart({
+              x: h.x, y: h.y,
+              vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+              size: rnd(4, 8),
+              rot: rnd(-0.6, 0.6), spin: rnd(-2.4, 2.4),
+              life: rnd(0.9, 1.7),
+              color: HEART_COLORS[(j + 1) % HEART_COLORS.length]
+            });
+          }
+        }
+      } else {
+        h.vy += 240 * dt;
+        h.vx *= Math.pow(0.5, dt);
+        h.x += h.vx * dt;
+        h.y += h.vy * dt;
+        h.rot += h.spin * dt;
+      }
     }
+
+    let scale = 1;
+    let alpha = Math.min(h.age / 0.12, 1, (h.life - h.age) / 0.55);
+    if (h.hero) {
+      if (h.age < 0.7) {
+        const p = h.age / 0.7;
+        scale = 1 + 2.70158 * Math.pow(p - 1, 3) + 1.70158 * Math.pow(p - 1, 2);
+      } else {
+        const bt = h.age - 0.7;
+        scale = 1
+          + 0.13 * Math.exp(-Math.pow((bt - 0.2) / 0.1, 2))
+          + 0.1 * Math.exp(-Math.pow((bt - 0.6) / 0.12, 2));
+      }
+      if (h.popped) alpha = Math.min(alpha, Math.max(0, 1 - (h.age - 1.7) / 0.35));
+    } else if (!h.still) {
+      scale = 1 + 0.16 * Math.sin(h.age * 9 + h.phase);
+    }
+    if (alpha <= 0) continue;
+
+    const c = h.color;
     fxCtx.save();
-    fxCtx.translate(petal.x, petal.y);
-    fxCtx.rotate(petal.rotation);
-    fxCtx.globalAlpha = opacity;
-    fxCtx.fillStyle = petal.color;
-    fxCtx.shadowColor = petal.color;
-    fxCtx.shadowBlur = phoneQuality ? 2 : 8;
-    fxCtx.beginPath();
-    fxCtx.ellipse(0, 0, petal.size * 0.72, petal.size * 1.45, 0, 0, TAU);
-    fxCtx.fill();
+    fxCtx.translate(h.x + (h.still ? 0 : Math.sin(h.age * 2.6 + h.phase) * 8), h.y);
+    fxCtx.rotate(h.rot);
+    fxCtx.globalAlpha = alpha;
+    fxCtx.globalCompositeOperation = 'lighter';
+    fxCtx.shadowColor = `rgba(${c[0]}, ${c[1]}, ${c[2]}, 0.8)`;
+    fxCtx.shadowBlur = phoneQuality ? 5 : 9;
+    heartPath(fxCtx, h.size * scale);
+    if (h.hero) {
+      fxCtx.fillStyle = `rgba(${c[0]}, ${c[1]}, ${c[2]}, 0.3)`;
+      fxCtx.fill();
+      fxCtx.lineWidth = 1.6;
+      fxCtx.strokeStyle = 'rgba(226, 186, 130, 0.95)';
+      fxCtx.stroke();
+    } else {
+      fxCtx.fillStyle = `rgba(${c[0]}, ${c[1]}, ${c[2]}, 0.92)`;
+      fxCtx.fill();
+    }
     fxCtx.restore();
   }
-  fxCtx.restore();
 }
-
-cv.addEventListener('pointerdown', e => {
-  pointerGesture = { x: e.clientX, y: e.clientY, pointerType: e.pointerType };
-  isDragging = true;
-  lastX = e.clientX;
-  lastY = e.clientY;
-});
-function finishPointerGesture(e) {
-  if (!pointerGesture) return;
-  const dx = e.clientX - pointerGesture.x;
-  const dy = e.clientY - pointerGesture.y;
-  const distance = Math.hypot(dx, dy);
-  if (pointerGesture.pointerType !== 'mouse' && Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.25) {
-    stepFlower(dx < 0 ? 1 : -1);
-  } else if (distance < 12) {
-    if (e.clientX > W * 0.10 && e.clientX < W * 0.90
-        && e.clientY > H * 0.16 && e.clientY < H * 0.80) {
-      createPollenBurst(e.clientX, e.clientY);
-      gardenHintEl.style.opacity = '0';
-    }
-  }
-  pointerGesture = null;
-  isDragging = false;
-}
-addEventListener('pointerup', finishPointerGesture);
-addEventListener('pointercancel', () => {
-  pointerGesture = null;
-  isDragging = false;
-});
-addEventListener('pointermove', e => {
-  if (e.pointerType === 'mouse' && !isDragging && e.target === cv) {
-    mouse.tx = (e.clientX / W) * 2 - 1;
-    mouse.ty = (e.clientY / H) * 2 - 1;
-  } else if (isDragging) {
-    const dx = (e.clientX - lastX) / Math.max(W, 1);
-    const dy = (e.clientY - lastY) / Math.max(H, 1);
-    const horizontalTouchSwipe = pointerGesture?.pointerType !== 'mouse'
-      && Math.abs(e.clientX - pointerGesture.x) > Math.abs(e.clientY - pointerGesture.y) * 1.25;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    if (!horizontalTouchSwipe) {
-      mouse.tx = clamp(mouse.tx + dx * 2.4, -1.4, 1.4);
-      mouse.ty = clamp(mouse.ty + dy * 2.4, -1.4, 1.4);
-    }
-  }
-  if (paused) requestRender();
-});
-
-cv.addEventListener('touchstart', e => {
-  if (e.touches.length === 2) {
-    pointerGesture = null;
-    isDragging = false;
-    pinchDist = Math.hypot(
-      e.touches[0].clientX - e.touches[1].clientX,
-      e.touches[0].clientY - e.touches[1].clientY
-    );
-  }
-}, { passive: true });
-
-cv.addEventListener('touchmove', e => {
-  if (e.touches.length === 2) {
-    const d = Math.hypot(
-      e.touches[0].clientX - e.touches[1].clientX,
-      e.touches[0].clientY - e.touches[1].clientY
-    );
-    if (pinchDist > 0) {
-      zoom.target = clamp(zoom.target * (d / pinchDist), 0.55, 2.10);
-      if (paused) requestRender();
-    }
-    pinchDist = d;
-  }
-}, { passive: true });
-
-addEventListener('wheel', e => {
-  e.preventDefault();
-  zoom.target = clamp(zoom.target * Math.exp(-e.deltaY * 0.0012), 0.55, 2.10);
-  if (paused) requestRender();
-}, { passive: false });
-
-// Keyboard Navigation: Arrow Keys, Number Keys & Space Pause
-function updateMotionControl(announce = false) {
-  motionToggleEl.setAttribute('aria-pressed', String(paused));
-  motionToggleEl.setAttribute('aria-label', paused ? 'Resume motion' : 'Pause motion');
-  motionIconEl.textContent = paused ? 'Resume motion' : 'Pause motion';
-  if (announce) motionStatusEl.textContent = paused ? 'Flower motion paused' : 'Flower motion resumed';
-  if (!paused) last = performance.now();
-  requestRender();
-}
-motionToggleEl.addEventListener('click', () => {
-  paused = !paused;
-  updateMotionControl(true);
-});
-prefersReducedMotion.addEventListener('change', event => {
-  if (event.matches) {
-    paused = true;
-    if (bloom.phase === 'opening') {
-      bloom.phase = 'idle';
-      bloom.progress = 1.0;
-    }
-    updateMotionControl(true);
-  }
-});
-updateMotionControl();
-
-addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    if (letterDialogEl.open) {
-      letterDialogEl.close();
-      letterButtonEl.focus();
-    }
-    return;
-  }
-  if (letterDialogEl.open) return;
-  if ((e.key === ' ' || e.code === 'Space') && !(e.target instanceof HTMLButtonElement)) {
-    paused = !paused;
-    updateMotionControl(true);
-    e.preventDefault();
-  } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-    e.preventDefault();
-    stepFlower(1);
-  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-    e.preventDefault();
-    stepFlower(-1);
-  } else if (e.key >= '1' && e.key <= '6') {
-    const idx = Number(e.key) - 1;
-    const curIdx = FLOWER_KEYS.indexOf(currentFlower);
-    transitionToFlower(FLOWER_KEYS[idx], idx >= curIdx ? 1.0 : -1.0);
-  }
-});
 
 function frameLoop(now) {
   renderScheduled = false;
   if (document.hidden) return;
-  if (!paused && now - last < frameInterval) {
+  if (now - last < frameInterval) {
     requestRender();
     return;
   }
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
   last = now;
+
   if (!paused) {
     t += dt;
-
-    // Advance bloom transition state machine with the wind.
-    if (bloom.phase === 'closing') {
-      bloom.progress = Math.max(0.0, bloom.progress - dt / 0.42);
-      if (bloom.progress <= 0.0) {
-        if (bloom.pendingKey) {
-          applyFlowerGeometry(bloom.pendingKey, sceneCache.get(bloom.pendingKey));
-          bloom.pendingKey = null;
-        }
-        bloom.phase = 'opening';
-      }
-    } else if (bloom.phase === 'opening') {
-      bloom.progress = Math.min(1.0, bloom.progress + dt / 1.15);
-      if (bloom.progress >= 1.0) {
-        bloom.phase = 'idle';
-      }
+    if (bloom.phase === 'opening') {
+      bloom.progress = Math.min(1.0, bloom.progress + dt / 0.85);
+      if (bloom.progress >= 1.0) bloom.phase = 'idle';
     }
   }
 
-  mouse.x += (mouse.tx - mouse.x) * 0.06;
-  mouse.y += (mouse.ty - mouse.y) * 0.06;
-  zoom.cur += (zoom.target - zoom.cur) * 0.08;
+  // Ease the flower toward its scroll position and let it sway.
+  drift += (driftTarget - drift) * 0.055;
+  sway = Math.sin(t * 0.19) * 7 + drift * 0.18;
+  cv.style.setProperty('--flower-drift', `${drift.toFixed(2)}px`);
+  cv.style.setProperty('--flower-drift-x', `${sway.toFixed(2)}px`);
 
-  const ay = Math.sin(t * 0.23) * 0.10 + mouse.x * 0.32;
-  const ax = Math.sin(t * 0.17 + 1.0) * 0.04 + mouse.y * 0.18;
+  // Scrolling tips the flower back like a gust of wind, and the story itself
+  // slowly turns it to face you; both spring back to rest.
+  const still = prefersReducedMotion.matches;
+  scrollVel *= Math.pow(0.03, dt);
+  const lean = still ? 0 : clamp(-scrollVel * 0.00026, -0.2, 0.2);
+  const turn = still ? 0 : storyProgress * 0.55;
+  const ay = Math.sin(t * 0.23) * 0.075 + drift * 0.0016 + turn;
+  const ax = Math.sin(t * 0.17 + 1.0) * 0.028 + lean;
   const cy = Math.cos(ay), sy = Math.sin(ay);
   const cx = Math.cos(ax), sx = Math.sin(ax);
-
   const R = [
     cy, sx * sy, -cx * sy,
     0,  cx,      sx,
@@ -2290,13 +3166,12 @@ function frameLoop(now) {
   gl.uniform1f(U.uAsp, asp);
   gl.uniform1f(U.uCamW, meta.camW);
   gl.uniform1f(U.uCamY, meta.camY);
-  gl.uniform1f(U.uF, baseF * zoom.cur);
-  gl.uniform1f(U.uPs, Math.max(1.45, (Math.min(cv.height, cv.width * 1.2) / 900) * 2.25 * Math.sqrt(zoom.cur)));
+  gl.uniform1f(U.uF, baseF);
+  gl.uniform1f(U.uPs, Math.max(1.45, (Math.min(cv.height, cv.width * 1.2) / 900) * 2.25));
   gl.uniform1f(U.uHair, 1.0 + 0.45 * Math.sin(t * 0.55));
   gl.uniform1f(U.uBloom, bloom.progress);
   gl.uniform1f(U.uDir, bloom.dir);
 
-  // 1. Opaque point-cloud pass
   gl.disable(gl.BLEND);
   gl.depthMask(true);
   gl.uniform1f(U.uAlpha, 1.0);
@@ -2304,7 +3179,6 @@ function frameLoop(now) {
   bindBuf(B.pts);
   gl.drawArrays(gl.POINTS, 0, B.pts.n);
 
-  // 2. Blended gossamer background lines, continuous stamen filaments & cilia
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   gl.depthMask(false);
@@ -2314,14 +3188,12 @@ function frameLoop(now) {
     bindBuf(B.conn);
     gl.drawArrays(gl.LINES, 0, B.conn.n);
   }
- 
   if (B.fil.n > 0) {
     gl.uniform1f(U.uAlpha, 0.88);
     gl.uniform1f(U.uBias, 0.002);
     bindBuf(B.fil);
     gl.drawArrays(gl.LINES, 0, B.fil.n);
   }
-
   if (B.hair.n > 0) {
     gl.uniform1f(U.uAlpha, 0.72);
     gl.uniform1f(U.uBias, 0.004);
@@ -2330,14 +3202,78 @@ function frameLoop(now) {
   }
 
   drawGardenEffects(dt);
-  if (!paused) requestRender();
+  if (!paused || keptHearts.length > 0 || heartFlash) requestRender();
 }
+
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
     last = performance.now();
     requestRender();
   }
 });
+
+// ============================================================================
+// 19. KEYBOARD
+// ============================================================================
+addEventListener('keydown', event => {
+  if (introDialogEl.open || letterDialogEl.open) return;
+  if ((event.key === ' ' || event.code === 'Space') && !(event.target instanceof HTMLButtonElement)) {
+    paused = !paused;
+    updateMotionControl(true);
+    event.preventDefault();
+  } else if (event.key === 'ArrowDown' || event.key === 'PageDown') {
+    event.preventDefault();
+    showChapter(activeChapterIndex + 1);
+  } else if (event.key === 'ArrowUp' || event.key === 'PageUp') {
+    event.preventDefault();
+    showChapter(activeChapterIndex - 1);
+  } else if (event.key >= '1' && event.key <= '7') {
+    showChapter(Number(event.key) - 1);
+  }
+});
+
+prefersReducedMotion.addEventListener('change', event => {
+  if (event.matches) {
+    paused = true;
+    bloom.progress = 1.0;
+    if (bloom.phase === 'opening') bloom.phase = 'idle';
+    drift = 0;
+    driftTarget = 0;
+    cv.style.setProperty('--flower-drift', '0px');
+    cv.style.setProperty('--flower-drift-x', '0px');
+    updateMotionControl();
+  }
+  updateDriftTarget();
+});
+
+// ============================================================================
+// 20. BOOT
+// ============================================================================
+updateNav();
+updateDriftTarget();
+
+try {
+  createSceneWorker();
+} catch (error) {
+  console.error(error);
+  showGardenError('The flowers could not open. Refresh the page to try again.');
+}
+
+requestScene('lily').then(scene => {
+  gardenReady = true;
+  introStatusEl.textContent = 'Your first flower is ready.';
+  enterGardenEl.disabled = false;
+  enterGardenEl.textContent = 'Step inside';
+  applyFlowerGeometry('lily', scene);
+  bloom.phase = 'waiting';
+  bloom.progress = 0;
+  bloom.pendingKey = null;
+  requestRender();
+}).catch(error => {
+  console.error(error);
+  showGardenError('The flowers could not open. Refresh the page to try again.');
+});
+
 requestRender();
 </script>
 </body>

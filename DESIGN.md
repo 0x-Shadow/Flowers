@@ -1,28 +1,36 @@
-# Besa's Dusk Conservatory
+# Besa's Dusk Garden
 
-The gift opens at a quiet glasshouse threshold. Its first bloom waits behind
-the smoked glass while Besa reads a short dedication; the actual flower stays
-still until she enters, once it is ready. Six blooms are discovered by touch or the labeled controls,
-and the journey ends with a gathered bouquet and a letter. The six notes
-should feel like one person speaking to Besa, not six interchangeable flower
-captions. Ground the intimacy in the creator's many projects and stated love;
-never invent memories or Besa's traits.
+The gift opens as a dark garden at dusk. A curtain of type and one line of
+dedication waits while the first bloom is grown, then lifts away to reveal the
+lily already opening. Seven chapters follow, each arriving as a warm paper sheet
+that slides up over the dark stage while its heading rises word by word. The
+seventh sheet turns to midnight, and its button opens the letter: a sheet of
+cream paper that rises from the bottom edge on a phone and opens centred on a
+larger screen, with a wax seal, a gold hairline, a drop cap, and the seven
+thank-yous set as a ruled list.
+
+The story is a progression of affection, not a set of flower facts: a quiet
+beginning, ordinary days, a private language, hard days, listening, an ordinary
+future, and always. Never invent a shared memory or a detail about Besa.
 
 ## Visual language
 
-- **Atmosphere:** deep greenhouse green, soft reflected light, and thin glass
-  mullions. Avoid greeting-card layouts, decorative gradients that compete with
-  the flowers, and generic rounded-card grids.
-- **Artwork:** the point-line flowers are the vivid focal point. Keep the
-  backdrop restrained and let each flower's own palette provide contrast.
-- **Glass:** use a dark, translucent green surface with a fine pale edge and
-  restrained inset highlight. Avoid backdrop blur on phones; the glass should
-  frame the flower and its note without taxing the moving canvas.
-- **Type:** use the bundled GFS Didot for names and letter copy; use the
-  Avenir/Segoe UI system stack for controls and utility text. Keep headings
-  composed and body copy readable.
-- **Shape:** use nearly square corners (`2px`) and thin borders. Avoid pill
-  controls and oversized soft cards.
+- **Stage:** deep aubergine night with a warm rose glow behind the flower,
+  drifting petals, dust motes, fine grain, and a soft vignette. The point-line
+  flowers are the only saturated color.
+- **Sheets:** cream paper with a faint fiber texture, a thin highlight along the
+  top edge, large soft top corners, and a long shadow that separates them from
+  the garden. Text is dark ink on cream. The finale inverts to midnight paper
+  with cream type and gold accents.
+- **Type:** GFS Didot for names, headings, narrative, and letter copy. The
+  Avenir/Segoe UI system stack is reserved for small uppercase labels, counters,
+  and controls, always with wide letter-spacing.
+- **Controls:** a frosted capsule at the bottom center with two 44px round
+  arrows and seven progress ticks; a single frosted circle at the top right for
+  pause. No decorative gradients competing with the flowers.
+- **Nostalgia:** warm paper, gold hairlines, grain, a wax-seal monogram, and a
+  photographic keepsake rather than illustration. Avoid glossy cards, pill
+  stacks, and greeting-card layouts.
 
 ## Tokens
 
@@ -30,59 +38,84 @@ The source of truth is the `:root` block in `besa-garden.html`.
 
 | Role | Token | Value |
 |---|---|---|
-| Garden | `--garden` | `#071915` |
-| Main text | `--ink` | `#f0f3e7` |
-| Supporting text | `--ink-soft` | `#d3e2d8` |
-| Muted text | `--ink-muted` | `#a9c1b4` |
-| Warm accent | `--accent` | `#f0c796` |
-| Accent text | `--accent-ink` | `#14251e` |
-| Keyboard focus | `--focus` | `#ffe2af` |
-| Hairline | `--line` | `rgba(205, 235, 217, 0.34)` |
-| Corner radius | `--radius` | `2px` |
+| Garden base | body gradient | `#140d13` to `#0a060b` |
+| Ink (on paper) | `--ink` | `#2b1a20` |
+| Supporting ink | `--ink-soft` | `#5b434a` |
+| Paper | `--cream` | `#fbf1e6` |
+| Paper deep | `--cream-deep` | `#f0dfcd` |
+| Gold | `--gold` | `#dcae76` |
+| Gold ink | `--gold-deep` | `#a1713c` |
+| Keyboard focus | `--focus` | `#ffe6bd` |
+| Sheet radius | `.sheet` | `30px 30px 0 0` |
+| Live flower tint | `--flower-tint` | set per chapter |
 
-Use the existing `--step-*` type scale and `--space-*` spacing scale rather
-than introducing one-off values. The modal is intentionally a pale paper-like
-contrast against the dark garden; preserve its dark green ink.
+Use the existing `--safe-*` insets on every fixed edge. Do not add one-off
+colors; extend the token block instead.
 
 ## Layout and interaction
 
-- Design for a 320px-wide minimum and an iPhone-sized viewport first. Respect
-  safe-area insets, keep the title in the upper-left, the flower centered, and
-  the note and navigation within the lower thumb zone.
-- On wider screens, give the glass nameplate and navigation room to sit apart
-  while the flower remains the visual center.
-- Keep every control keyboard-operable, visibly focused, and at least 44 CSS
-  pixels high. Navigation must not depend on swiping alone.
-- The first-load threshold is a real modal entry moment, not a timed fake
-  progress bar: announce preparation, enable the entry action when the first
-  flower scene is ready, and provide recovery if scene generation fails. Keep
-  the flower visible as a dim preview, but hold its motion until she enters.
-- Preserve the pause control and reduced-motion behavior. Do not add autoplay
-  audio.
-- The letter and flower notes must stay grounded in details the creator has
-  actually shared.
+- Design for a 320px minimum and an iPhone-sized viewport first (390×844 is the
+  reference): flower above, paper sheet below, navigation inside the bottom
+  thumb zone.
+- Chapters are full-height scroll-snap sections; the sheet sits at the bottom on
+  phones and becomes a floating card on the left at 48em and wider, with the
+  flower shifted right.
+- Every control is keyboard-operable, visibly focused, and at least 44 CSS
+  pixels. Chapter changes work by swipe/scroll, the arrow buttons, arrow keys,
+  and number keys 1–7.
+- The intro is a real readiness gate: it announces preparation, enables entry
+  only when the first flower exists, slides up as a curtain on entry, and offers
+  recovery if generation fails. It never fakes progress.
+- Keep the manual pause control and honour `prefers-reduced-motion` (no drifting
+  petals, word reveals, or unfurl; chapters remain readable).
+- The letter is a real dialog: it traps focus, closes from the top-right close
+  control, the "Keep it" button, the backdrop, or Escape, and returns focus to
+  the button that opened it. Its blocks settle onto the page in sequence. Only
+  "Keep it" triggers the heart burst described under Motion.
+- No autoplay audio, no external network requests.
 
 ## Motion
 
-Build flower geometry in a Web Worker so scene creation never blocks touch,
-navigation, or dialog controls. On phones, keep the generated point detail and
-canvas pixel ratio conservative, disable preserved drawing buffers, and cap
-motion to a stable frame budget. Stop rendering when paused or the page is
-hidden. Keep the existing damped unfurl, honor `prefers-reduced-motion`, and
-ensure the pause control stops ambient motion. Avoid continuous type or panel
-motion. Keep the opening flower mark to one slow, reduced-motion-aware pulse.
+- Scene geometry is built in a Web Worker. Phones use reduced sampling, a 2×
+  pixel-ratio cap, no preserved drawing buffer, and a ~31 fps budget; desktop
+  raises detail and frames. Rendering stops while paused or hidden.
+- Flower changes unfurl from a bud anchor with a staggered, damped bloom in the
+  vertex shader; the camera sways slowly and the flower drifts upward with the
+  scroll position for parallax.
+- The flower answers the scroll: velocity tips it back like a gust of wind and
+  it springs to rest, and it turns slowly through the seven chapters so the
+  story feels like it is walking around the bloom. A sheen travels up the
+  flower, its points twinkle, and the glow behind it breathes. Lean, turn, and
+  wind are disabled under `prefers-reduced-motion`.
+- Sheets slide up and settle from a slight scale with
+  `cubic-bezier(0.16, 1, 0.3, 1)`; the ghost chapter number trails behind the
+  sheet on a slower curve for depth; headings reveal word by word (62ms
+  stagger); labels and body copy fade up behind them.
+- Ambient petals and dust are drawn on a separate 2D canvas at low cost and
+  pick up a breeze from the scroll. Keep the letter paper animation short and
+  single-shot.
+- "Keep it" is the affirming close: the sheet settles down into the garden,
+  then a one-shot burst rises from where it was — a warm flash, a fountain of
+  glowing hearts arcing under gravity, and one or two gold-ringed hero hearts
+  that ease in, beat twice, and pop into a ring of small hearts. It is drawn
+  on the same 2D canvas, keeps the render loop alive until it finishes, and
+  runs even if the ambient motion is paused. Under `prefers-reduced-motion`
+  it becomes a still ring of hearts that only fades. The top-right close
+  control and Escape stay quiet.
 
 ## Copy
 
-The welcome and six flower notes form a single progression: a personal opening,
-one flower becoming a garden, an explicit "I love you", a small invitation to
-pause, and the care behind the finished bouquet. Keep the closing letter
-conversational and grounded in the creator's projects. Do not invent a shared
-memory or a detail about Besa.
+Voice: first-person, plainspoken, warm, a little nostalgic. No pet names in
+quotes, no invented anecdotes, no claims about Besa's traits. The seven chapter
+notes build toward "I love you." The letter thanks her for staying, for the
+quiet, for listening, for ordinary days, and for being exactly who she is. Keep
+the signature unnamed ("always, yours") unless the creator supplies a name.
 
 ## Assets
 
 - Display face: `assets/fonts/GFSDidot-Regular.ttf` (SIL Open Font License;
   license at `assets/fonts/OFL.txt`).
-- Flower artwork is generated locally by the existing WebGL renderer in
-  `besa-garden.html`; it does not depend on remote image or font services.
+- `assets/cat.jpg` is a retired asset: the kitten medallion was removed and the
+  image is no longer referenced.
+- Flower artwork is generated locally by the WebGL renderer in
+  `besa-garden.html`; no remote images, fonts, or scripts are loaded.

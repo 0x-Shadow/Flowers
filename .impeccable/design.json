@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "name": "Besa's Dusk Conservatory",
+  "name": "Besa's Dusk Garden",
   "source": "besa-garden.html",
   "direction": {
-    "thesis": "A private visit to a rain-dark conservatory after dusk.",
-    "materials": ["smoked glass", "greenhouse metal", "living flowers"],
+    "thesis": "A dark garden at dusk, read as a stack of warm paper chapters.",
+    "materials": ["night air", "cream paper", "gold hairline", "living point-line flowers"],
     "principles": [
       "Keep the experience intimate and recipient-specific.",
-      "Let vivid point-line flowers own the visual focus.",
-      "Use glass as a quiet framing material, not a generic card effect.",
+      "Let the flower own the saturated color; keep the stage quiet.",
+      "Make every chapter arrive as a sheet sliding over the garden.",
       "Do not invent personal memories or traits."
     ]
   },
@@ -19,8 +19,9 @@
       "source": "assets/fonts/GFSDidot-Regular.ttf"
     },
     "ui": {
-      "family": "Avenir Next, Avenir, Segoe UI, sans-serif",
-      "weights": [400, 600]
+      "family": "Avenir Next, Avenir, Segoe UI, system-ui, sans-serif",
+      "weights": [600, 700],
+      "usage": "uppercase micro-labels with wide letter-spacing only"
     },
     "scaleRem": {
       "-1": 0.8,
@@ -34,14 +35,17 @@
     }
   },
   "color": {
-    "garden": "#071915",
-    "ink": "#f0f3e7",
-    "inkSoft": "#d3e2d8",
-    "inkMuted": "#a9c1b4",
-    "accent": "#f0c796",
-    "accentInk": "#14251e",
-    "focus": "#ffe2af",
-    "line": "rgba(205, 235, 217, 0.34)"
+    "night": "#140d13",
+    "nightDeep": "#0a060b",
+    "ink": "#2b1a20",
+    "inkSoft": "#5b434a",
+    "paper": "#fbf1e6",
+    "paperDeep": "#f0dfcd",
+    "gold": "#dcae76",
+    "goldDeep": "#a1713c",
+    "focus": "#ffe6bd",
+    "lineOnPaper": "rgba(161, 113, 60, 0.22)",
+    "lineOnNight": "rgba(251, 241, 230, 0.16)"
   },
   "spacingRem": {
     "1": 0.25,
@@ -53,26 +57,33 @@
     "12": 3
   },
   "shape": {
-    "radiusPx": 2,
-    "border": "fine translucent hairline"
+    "sheetRadiusPhone": "30px 30px 0 0",
+    "sheetRadiusDesktop": "26px",
+    "border": "one-pixel paper hairline and gold inset line",
+    "controls": "frosted capsule and round 44px targets"
   },
   "surfaces": {
-    "glass": "dark translucent green with a pale edge and inset highlight; no backdrop blur over the moving phone canvas",
-    "letter": "soft botanical paper with dark green text"
+    "stage": "aubergine gradient, rose glow behind the flower, grain, vignette, drifting petals",
+    "sheet": "cream paper with fiber texture, top highlight, long shadow",
+    "finale": "midnight paper with cream type and gold accents",
+    "letter": "cream paper card with gold inset frame, wax-seal monogram, drop cap, ruled thank-you list, flourish signature and P.S.; rises from the bottom edge on phones, opens centred on larger screens"
   },
   "copy": {
-    "voice": "First-person, plainspoken, affectionate, and grounded in the creator's many projects for Besa.",
-    "journey": "A dedicated first-load entry opens into six connected flower notes, a gathered bouquet, and one conversational love letter.",
+    "voice": "First-person, plainspoken, affectionate, quietly nostalgic.",
+    "journey": "A readiness-gated curtain entry, seven connected chapters from quiet beginning to always, then one letter.",
     "guardrail": "Do not invent shared memories or claims about Besa."
   },
   "motion": {
-    "fastMs": 120,
+    "fastMs": 180,
     "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
-    "reducedMotion": "Respect prefers-reduced-motion for the opening mark and garden motion; retain a manual pause control.",
-    "opening": "Keep the first-load screen until the first flower geometry is ready; never show fake percentage progress.",
-    "phoneFrameRate": 45,
-    "phonePixelRatio": 1.25,
-    "geometry": "Build scenes in a Web Worker with reduced point sampling on phones; stop rendering while paused or hidden."
+    "reducedMotion": "Disable word reveals, unfurl, drift and petals; keep a manual pause control.",
+    "opening": "Hold the curtain until the first flower geometry exists; never fake percentage progress.",
+    "phoneFrameRate": 31,
+    "phonePixelRatio": 2,
+    "geometry": "Build scenes in a Web Worker with reduced sampling on phones; stop rendering while paused or hidden.",
+    "scroll": "Sheet settle from slight scale with trailing ghost number, staggered word rise, flower drift plus velocity lean and a slow turn through the story, petals gaining wind",
+    "flowerLife": "Travelling sheen up the bloom, per-point twinkle and size shimmer, breathing glow behind",
+    "keepIt": "Settle the sheet, then one-shot burst: warm flash, gravity-arc heart fountain, gold-ringed hero hearts that beat twice and pop; a still fading ring under reduced motion"
   },
   "layout": {
     "minimumWidthPx": 320,
