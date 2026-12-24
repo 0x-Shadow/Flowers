@@ -1,11 +1,33 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="el">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#140c13">
-<meta name="description" content="A small garden at dusk, grown for Besa.">
-<title>For Besa</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Ένας μικρός κήπος στο σούρουπο, φτιαγμένος για την Μπέσα.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Για την Μπέσα">
+<meta property="og:description" content="Ένας μικρός κήπος στο σούρουπο, φτιαγμένος για εσένα.">
+<meta property="og:locale" content="el_GR">
+<meta property="og:site_name" content="Για την Μπέσα">
+<!-- Sharing apps need the full address. If the garden moves to another
+     domain, change these four lines to the new address. -->
+<meta property="og:url" content="https://0x-shadow.github.io/Flowers/besa-garden.html">
+<meta property="og:image" content="https://0x-shadow.github.io/Flowers/assets/og-cover.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ένα λουλούδι από τον κήπο, στο σούρουπο.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Για την Μπέσα">
+<meta name="twitter:description" content="Ένας μικρός κήπος στο σούρουπο, φτιαγμένος για εσένα.">
+<meta name="twitter:image" content="https://0x-shadow.github.io/Flowers/assets/og-cover.jpg">
+<link rel="preload" href="assets/fonts/GFSDidot-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23140d13'/%3E%3Cg fill='none' stroke='%23dcae76' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M32 50V34'/%3E%3Cpath d='M32 26c-7-6-7-13 0-18 7 5 7 12 0 18Z'/%3E%3Cpath d='M31 34c-8-2-14-8-15-15 8 1 14 6 15 15Z'/%3E%3Cpath d='M33 34c8-2 14-8 15-15-8 1-14 6-15 15Z'/%3E%3C/g%3E%3C/svg%3E">
+<title>Για την Μπέσα</title>
 <style>
   @font-face {
     font-family: "GFS Didot";
@@ -40,7 +62,7 @@
     --safe-right: env(safe-area-inset-right, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --safe-left: env(safe-area-inset-left, 0px);
-    --flower-lift: -9vh;
+    --flower-lift: -12vh;
     --flower-drift: 0px;
     --flower-scale: 0.94;
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -166,7 +188,13 @@
     letter-spacing: 0.26em;
     text-transform: uppercase;
   }
-  #pause {
+  .topbar-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 0.55rem;
+    pointer-events: auto;
+  }
+  #pause, #sound {
     pointer-events: auto;
     display: grid;
     width: 44px;
@@ -178,7 +206,11 @@
     color: var(--cream-soft);
     transition: background 200ms ease, color 200ms ease;
   }
-  #pause:hover { background: rgba(251, 241, 230, 0.1); color: var(--cream); }
+  #pause:hover, #sound:hover { background: rgba(251, 241, 230, 0.1); color: var(--cream); }
+  #sound svg { width: 17px; height: 17px; }
+  #sound .icon-mute { display: none; }
+  #sound[aria-pressed="false"] .icon-sound { display: none; }
+  #sound[aria-pressed="false"] .icon-mute { display: block; }
   #pause .icon-pause {
     display: block;
     width: 10px;
@@ -198,10 +230,49 @@
   #pause[aria-pressed="true"] .icon-pause { display: none; }
   #pause[aria-pressed="true"] .icon-play { display: block; }
 
+  /* Static garden shown only if WebGL is unavailable, so the gift still opens. */
+  #gl-fallback {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.94;
+  }
+  #gl-fallback[hidden] { display: none; }
+
+  /* The current flower's name, written on the dark stage under the wordmark. */
+  #flower-caption {
+    position: fixed;
+    z-index: 19;
+    top: calc(var(--safe-top) + 4.55rem);
+    left: max(1.2rem, var(--safe-left));
+    max-width: 11rem;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  #flower-caption.is-in { animation: caption-in 750ms var(--ease-out) forwards; }
+  @keyframes caption-in { to { opacity: 1; transform: none; } }
+  #caption-name {
+    display: block;
+    color: var(--cream);
+    font: 400 1.08rem/1.15 var(--display);
+  }
+  #caption-note {
+    display: block;
+    margin-top: 0.3rem;
+    color: rgba(220, 174, 118, 0.85);
+    font: 700 0.52rem/1.35 var(--ui);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
   #stage-status {
     position: fixed;
     z-index: 19;
-    top: calc(var(--safe-top) + 4.4rem);
+    top: calc(var(--safe-top) + 8.3rem);
     left: 50%;
     margin: 0;
     padding: 0.4rem 0.85rem;
@@ -241,9 +312,9 @@
     min-height: 100dvh;
     padding-top: calc(var(--safe-top) + 5.4rem);
     scroll-snap-align: start;
-    scroll-snap-stop: always;
   }
 
+  /* ---------- The message page ---------- */
   .sheet {
     position: relative;
     width: 100%;
@@ -254,30 +325,71 @@
       max(1.35rem, var(--safe-left));
     border-radius: 30px 30px 0 0;
     background:
-      linear-gradient(172deg, #fdf5eb 0%, #f7e9db 58%, #f0dfcd 100%);
+      radial-gradient(130% 46% at 50% 0%, rgba(220, 174, 118, 0.22), transparent 62%),
+      linear-gradient(174deg, #fffaf4 0%, #fbf0e4 48%, #f2e2d0 100%);
     color: var(--ink);
     box-shadow:
+      0 -1px 0 rgba(220, 174, 118, 0.4),
       0 -28px 70px -14px rgba(5, 3, 6, 0.78),
-      inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    overflow: hidden;
-    opacity: 0;
-    transform: translate3d(0, 4.2rem, 0) scale(0.985);
-    transition:
-      transform 1150ms var(--ease-out),
-      opacity 700ms ease;
-    will-change: transform, opacity;
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    overflow: visible;
+    /* No entrance animation: the sheet rides the native scroll itself, so the
+       message is always simply there, moving one-to-one with her finger. */
+    opacity: 1;
+    transform: none;
   }
+  /* A fine gold frame inside the page, like the one on the letter. */
+  .sheet::before {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    inset: 9px;
+    border: 1px solid rgba(161, 113, 60, 0.26);
+    border-radius: 18px;
+    pointer-events: none;
+  }
+  /* A small clasp sits on the top edge of the paper like a wax button. */
+  .sheet-emblem {
+    position: absolute;
+    z-index: 4;
+    top: -11px;
+    left: 50%;
+    display: grid;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+    border: 1px solid rgba(220, 174, 118, 0.62);
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #4c2c36, #271720 72%);
+    color: #e6bf8d;
+    box-shadow: 0 7px 14px -6px rgba(8, 5, 9, 0.72);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .sheet-emblem svg { width: 12px; height: 12px; }
+  /* Flower name + short note. On phones it lives on the paper, out of the
+     garden's way; larger screens keep the floating caption on the left. */
+  .sheet-flora { display: none; }
+
   .chapter.is-active .sheet { opacity: 1; transform: none; }
   .chapter--finale .sheet {
-    background: linear-gradient(172deg, #2d1a22 0%, #22141c 58%, #160d13 100%);
+    background:
+      radial-gradient(120% 70% at 50% 0%, rgba(220, 174, 118, 0.26), transparent 64%),
+      linear-gradient(172deg, #35212b 0%, #241620 58%, #150c12 100%);
     box-shadow:
+      0 -1px 0 rgba(220, 174, 118, 0.45),
       0 -30px 80px -12px rgba(0, 0, 0, 0.88),
       inset 0 1px 0 rgba(251, 241, 230, 0.18);
+  }
+  .chapter--finale .sheet::before { border-color: rgba(220, 174, 118, 0.28); }
+  .chapter--finale .sheet-emblem {
+    border-color: rgba(220, 174, 118, 0.72);
+    background: radial-gradient(circle at 34% 28%, #5d3a43, #2a1821 72%);
   }
   .chapter--finale .sheet::after { opacity: 0.14; mix-blend-mode: soft-light; }
   .chapter--finale .kicker { color: var(--gold); }
   .chapter--finale .sheet h2 { color: var(--cream); }
-  .chapter--finale .sheet .body { color: rgba(251, 241, 230, 0.76); }
+  .chapter--finale .sheet .body { color: rgba(251, 241, 230, 0.78); }
   .chapter--finale .ghost { color: rgba(251, 241, 230, 0.075); }
   .chapter--finale .letter-cta {
     background: var(--cream);
@@ -290,8 +402,9 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0.22;
+    opacity: 0.2;
     mix-blend-mode: multiply;
+    border-radius: inherit;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23p)' opacity='0.4'/%3E%3C/svg%3E");
   }
   .sheet-inner {
@@ -311,11 +424,8 @@
     letter-spacing: -0.06em;
     pointer-events: none;
     user-select: none;
-    opacity: 0;
-    transform: translate3d(0, 3.4rem, 0);
-    transition:
-      opacity 950ms ease 240ms,
-      transform 1500ms var(--ease-out) 180ms;
+    opacity: 1;
+    transform: none;
   }
   .chapter.is-active .ghost { opacity: 1; transform: none; }
 
@@ -343,13 +453,15 @@
     font: 400 clamp(2.15rem, 9.4vw, 3.2rem)/0.99 var(--display);
     letter-spacing: -0.035em;
     text-wrap: balance;
+    overflow-wrap: break-word;
   }
   .sheet .body {
-    max-width: 27ch;
+    max-width: 30ch;
     margin: 1rem 0 0;
     color: var(--ink-soft);
     font: 400 clamp(1rem, 4.35vw, 1.12rem)/1.6 var(--display);
     text-wrap: pretty;
+    overflow-wrap: break-word;
   }
   .sheet .body em { color: var(--ink); font-style: normal; }
 
@@ -362,19 +474,13 @@
   }
   .word > span {
     display: inline-block;
-    transform: translate3d(0, 112%, 0);
-    transition: transform 1150ms var(--ease-out);
-    transition-delay: calc(var(--i) * 62ms + 130ms);
+    transform: none;
   }
   .chapter.is-active .word > span { transform: none; }
 
   .anim {
-    opacity: 0;
-    transform: translate3d(0, 16px, 0);
-    transition:
-      opacity 820ms ease,
-      transform 940ms var(--ease-out);
-    transition-delay: var(--d, 0ms);
+    opacity: 1;
+    transform: none;
   }
   .chapter.is-active .anim { opacity: 1; transform: none; }
 
@@ -390,16 +496,18 @@
   }
   .hint i {
     display: block;
-    width: 9px;
-    height: 9px;
-    border-top: 1.4px solid currentColor;
-    border-left: 1.4px solid currentColor;
+    width: 7px;
+    height: 7px;
+    flex: 0 0 auto;
+    margin-top: -3px;
+    border-right: 1.4px solid currentColor;
+    border-bottom: 1.4px solid currentColor;
     transform: rotate(45deg);
     animation: hint-bob 2.6s ease-in-out infinite;
   }
   @keyframes hint-bob {
-    0%, 100% { transform: translateY(2px) rotate(45deg); opacity: 0.5; }
-    50% { transform: translateY(-2px) rotate(45deg); opacity: 1; }
+    0%, 100% { transform: translateY(-2px) rotate(45deg); opacity: 0.5; }
+    50% { transform: translateY(2px) rotate(45deg); opacity: 1; }
   }
 
   .letter-cta {
@@ -421,6 +529,17 @@
   .letter-cta svg { width: 13px; height: 13px; }
   .letter-cta:hover { background: #3b242c; }
   .letter-cta:active { transform: translateY(1px); }
+
+  /* The hidden tulip, revealed only after a kept letter. */
+  .secret-cta {
+    background: transparent;
+    color: var(--gold);
+    border: 1px solid rgba(220, 174, 118, 0.5);
+    box-shadow: none;
+  }
+  .secret-cta:hover { background: rgba(220, 174, 118, 0.12); }
+  .secret-cta[hidden] { display: none; }
+  .chapter--finale .secret-cta { background: transparent; color: var(--gold); box-shadow: none; }
 
   /* ---------- Bottom navigation ---------- */
   #nav {
@@ -464,19 +583,33 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
     height: 44px;
-    padding: 0 0.3rem;
+    padding: 0 0.15rem;
   }
+  /* Each tick is a real button: a thumb-friendly target around a small mark. */
   .tick {
+    position: relative;
+    display: grid;
+    width: 26px;
+    height: 44px;
+    flex: 0 1 auto;
+    place-items: center;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--cream-soft);
+    transition: transform 140ms ease;
+  }
+  .tick::before {
+    content: "";
     width: 4px;
     height: 12px;
     border-radius: 2px;
     background: rgba(251, 241, 230, 0.24);
     transition: background 500ms ease, height 500ms var(--ease-out);
   }
-  .tick.is-past { background: rgba(251, 241, 230, 0.5); }
-  .tick.is-current { height: 21px; background: var(--gold); }
+  .tick:active { transform: scale(0.9); }
+  .tick.is-past::before { background: rgba(251, 241, 230, 0.5); }
+  .tick.is-current::before { height: 21px; background: var(--gold); }
 
   /* ---------- Letter ---------- */
   #letter {
@@ -680,9 +813,11 @@
   .signature {
     margin: 0;
     color: var(--ink);
-    font: 400 1.18rem/1.4 var(--display);
+    font: italic 400 1.22rem/1.4 var(--display);
     letter-spacing: 0.01em;
     text-align: right;
+    transform: rotate(-2deg);
+    transform-origin: right center;
   }
   .ps {
     margin: 1.4rem 0 0;
@@ -715,10 +850,48 @@
     z-index: 4;
     flex: 0 0 auto;
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
+    gap: 0.65rem;
     padding: 0.85rem 1.6rem calc(1.4rem + var(--safe-bottom));
     background: linear-gradient(180deg, rgba(243, 227, 209, 0) 0%, rgba(242, 225, 206, 0.94) 46%, #f0dfcd 100%);
   }
+  .paper-save {
+    min-height: 48px;
+    padding: 0 1.3rem;
+    border: 1px solid rgba(161, 113, 60, 0.5);
+    border-radius: 999px;
+    background: rgba(253, 246, 238, 0.55);
+    color: var(--gold-deep);
+    font: 700 0.64rem/1 var(--ui);
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+    transition: background 200ms ease, transform 160ms ease;
+  }
+  .paper-save:hover { background: #fffaf3; }
+  /* The keepsake link sits at the end of the letter, where she will find it. */
+  .letter-keep {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: max-content;
+    max-width: 100%;
+    min-height: 44px;
+    margin: 1.1rem auto 0;
+    padding: 0 0.35rem;
+    color: var(--gold-deep);
+    font: 700 0.6rem/1 var(--ui);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-decoration-color: rgba(161, 113, 60, 0.45);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+    transition: color 200ms ease;
+  }
+  .letter-keep svg { width: 14px; height: 14px; flex: 0 0 auto; }
+  .letter-keep:hover { color: var(--ink); }
+  .paper-save:active { transform: translateY(1px); }
   .paper-close {
     min-height: 48px;
     padding: 0 1.6rem;
@@ -831,6 +1004,7 @@
   }
   #intro-title {
     margin: 0;
+    outline: none;
     color: var(--cream);
     font: 400 clamp(3.5rem, 17vw, 5.4rem)/0.9 var(--display);
     letter-spacing: -0.05em;
@@ -887,6 +1061,25 @@
     box-shadow: none;
   }
   #intro-retry[hidden] { display: none; }
+  /* Shown only when she has been here before: continue where she stopped. */
+  #resume-garden {
+    min-height: 44px;
+    margin-top: 0.2rem;
+    padding: 0 1rem;
+    color: var(--cream-soft);
+    font: 700 0.58rem/1 var(--ui);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-decoration-color: rgba(220, 174, 118, 0.55);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+    opacity: 0;
+    animation: intro-fade 1000ms ease 1080ms forwards;
+    transition: color 200ms ease;
+  }
+  #resume-garden:hover { color: var(--cream); }
+  #resume-garden[hidden] { display: none; }
   #intro-error:not([hidden]) {
     max-width: 30ch;
     margin: 0.9rem auto 0;
@@ -925,6 +1118,20 @@
     line-height: 1.55;
     box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.9);
   }
+  #noscript-note {
+    position: fixed;
+    z-index: 70;
+    top: 50%;
+    right: 1.4rem;
+    left: 1.4rem;
+    padding: 1.4rem;
+    border-radius: 16px;
+    transform: translateY(-50%);
+    background: rgba(22, 13, 19, 0.96);
+    color: var(--cream);
+    font: 400 0.95rem/1.55 var(--display);
+    text-align: center;
+  }
   ::selection { background: rgba(220, 174, 118, 0.4); color: #1a1016; }
 
   /* ---------- Larger screens ---------- */
@@ -958,6 +1165,81 @@
 
   /* ---------- Phones: the letter rises from the bottom edge ---------- */
   @media (max-width: 48em) {
+    #flower-caption { display: none; }
+
+    /* The message sits on a real card of paper, with the flower above it. */
+    .sheet {
+      width: auto;
+      margin: 0 max(9px, var(--safe-right)) 8px max(9px, var(--safe-left));
+      padding:
+        1.12rem
+        max(1.25rem, calc(var(--safe-right) + 0.8rem))
+        calc(4.4rem + var(--safe-bottom))
+        max(1.25rem, calc(var(--safe-left) + 0.8rem));
+      border-radius: 24px;
+      box-shadow:
+        0 24px 52px -20px rgba(5, 3, 6, 0.88),
+        0 0 0 1px rgba(255, 255, 255, 0.22) inset,
+        0 1px 0 rgba(255, 255, 255, 0.95) inset;
+    }
+    .sheet::before { inset: 7px; border-radius: 17px; }
+    .sheet-flora {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.28rem 0.46rem;
+      margin: 0 0 0.62rem;
+      color: var(--gold-deep);
+      font: 700 0.5rem/1.35 var(--ui);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .flora-sprig { width: 13px; height: 13px; flex: none; color: var(--gold-deep); opacity: 0.9; }
+    .flora-name { color: var(--ink); font: 400 0.98rem/1.05 var(--display); letter-spacing: 0.01em; text-transform: none; }
+    .flora-sep { color: rgba(161, 113, 60, 0.5); }
+    .chapter--finale .flora-name { color: var(--cream); }
+    .chapter--finale .sheet-flora { color: var(--gold); }
+    .chapter--finale .flora-sprig { color: var(--gold); }
+    .chapter--finale .flora-sep { color: rgba(220, 174, 118, 0.5); }
+
+    .ghost { font-size: clamp(5.2rem, 21vw, 6.8rem); top: -0.8rem; right: 0.65rem; opacity: 0.72; }
+    .kicker { margin-bottom: 0.58rem; font-size: 0.53rem; letter-spacing: 0.2em; }
+    .sheet h2 { max-width: 19ch; font-size: clamp(1.88rem, 8.35vw, 2.6rem); line-height: 1.02; }
+    .sheet .body {
+      max-width: none;
+      margin: 0.78rem 0 0;
+      color: #4a333a;
+      font-size: clamp(0.96rem, 4.15vw, 1.05rem);
+      line-height: 1.56;
+    }
+    .sheet .body + .body { margin-top: 0.62rem; }
+    .hint {
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.9rem;
+      color: rgba(91, 67, 74, 0.72);
+      font-size: 0.53rem;
+      letter-spacing: 0.16em;
+      line-height: 1.35;
+    }
+
+    .chapter--finale .sheet .body { font-size: clamp(0.94rem, 4.02vw, 1.01rem); line-height: 1.46; }
+    .chapter--finale .sheet .body + .body { margin-top: 0.56rem; }
+    .chapter--finale .letter-cta { width: 100%; justify-content: space-between; margin-top: 0.9rem; }
+    .chapter--finale .secret-cta { width: 100%; justify-content: center; margin-top: 0.5rem; }
+    .letter-cta { min-height: 47px; padding: 0 1.15rem 0 1.25rem; }
+
+    /* Transient hints sit on the paper's top edge instead of over the flower. */
+    #stage-status {
+      top: calc(var(--sheet-top, 360px) - 11px);
+      max-width: calc(100vw - 2.6rem);
+      border: 1px solid rgba(220, 174, 118, 0.26);
+      background: rgba(17, 10, 16, 0.92);
+      box-shadow: 0 10px 20px -12px rgba(0, 0, 0, 0.85);
+      text-align: center;
+      white-space: normal;
+    }
+
     #letter {
       width: 100%;
       max-width: none;
@@ -971,6 +1253,7 @@
       max-height: 94dvh;
       border-radius: 26px 26px 0 0;
       animation-name: paper-up;
+      animation-duration: 720ms;
     }
     .paper::before { border-radius: 17px 17px 0 0; }
     .paper-scroll { padding: 1.6rem 1.5rem 1rem; }
@@ -988,26 +1271,56 @@
     .sign { margin-top: 1rem; }
     .ps { margin-top: 1rem; }
     .colophon { width: 26px; height: 26px; margin-top: 1.1rem; }
-    .ghost { font-size: clamp(5.5rem, 23vw, 7.5rem); top: -1.1rem; right: 0.2rem; opacity: 0.75; }
   }
   @keyframes paper-up {
-    from { opacity: 0; transform: translate3d(0, 46px, 0); }
+    from { opacity: 0; transform: translate3d(0, 64px, 0) scale(0.985); }
     to { opacity: 1; transform: none; }
   }
 
+  /* Phones too short to hold both the paper and a whole flower: keep the
+     stage, the glow and the drifting petals, and let the words have the
+     screen instead of half-hiding a bloom behind the paper. */
+  @media (max-width: 48em) and (max-height: 37.5em) {
+    #gl, #gl-fallback { opacity: 0; }
+    #flower-caption { display: none; }
+  }
+
+  /* Narrow phones: the two keepsake buttons stay on one line each. */
+  @media (max-width: 26em) {
+    .paper-bar { gap: 0.5rem; padding: 0.75rem 1.1rem calc(1.15rem + var(--safe-bottom)); }
+    .paper-save { padding: 0 1rem; font-size: 0.58rem; letter-spacing: 0.12em; }
+    .paper-close { padding: 0 1.2rem; font-size: 0.6rem; letter-spacing: 0.14em; }
+  }
+
   @media (max-width: 24em) {
-    .sheet { padding-top: 1.5rem; }
-    .sheet h2 { font-size: clamp(2rem, 9.6vw, 2.5rem); }
-    .sheet .body { font-size: 0.97rem; }
-    .kicker { font-size: 0.5rem; letter-spacing: 0.19em; }
-    .hint { font-size: 0.52rem; }
+    .sheet { padding-top: 1rem; }
+    .sheet h2 { font-size: clamp(1.78rem, 8.5vw, 2.2rem); }
+    .sheet .body { font-size: 0.95rem; line-height: 1.46; }
+    .kicker { font-size: 0.5rem; letter-spacing: 0.18em; }
+    .hint { font-size: 0.5rem; letter-spacing: 0.15em; }
   }
   @media (max-height: 43.75em) and (max-width: 48em) {
-    .chapter { padding-top: calc(var(--safe-top) + 4.6rem); }
-    .sheet { padding-top: 1.45rem; padding-bottom: calc(5.6rem + var(--safe-bottom)); }
-    .sheet h2 { font-size: clamp(1.95rem, 8.8vw, 2.5rem); }
-    .sheet .body { margin-top: 0.75rem; font-size: 0.96rem; line-height: 1.52; }
-    .hint { margin-top: 1rem; }
+    .chapter { padding-top: calc(var(--safe-top) + 4.4rem); }
+    .sheet { padding-top: 0.95rem; padding-bottom: calc(4.2rem + var(--safe-bottom)); }
+    .sheet-flora { margin-bottom: 0.45rem; }
+    .sheet h2 { font-size: clamp(1.78rem, 8.1vw, 2.35rem); }
+    .sheet .body { margin-top: 0.58rem; font-size: clamp(0.92rem, 4.05vw, 1rem); line-height: 1.45; }
+    .sheet .body + .body { margin-top: 0.5rem; }
+    .chapter--finale .sheet .body { font-size: clamp(0.91rem, 3.95vw, 0.98rem); line-height: 1.42; }
+    .hint { margin-top: 0.72rem; font-size: 0.51rem; }
+    .letter-cta { min-height: 44px; }
+    .chapter--finale .letter-cta { margin-top: 0.72rem; }
+  }
+  /* Phones turned sideways: keep the sheet and its controls inside the short screen. */
+  @media (orientation: landscape) and (max-height: 30rem) {
+    .chapter { padding: 5.2rem 47vw 4.8rem max(4vw, calc(var(--safe-left) + 1rem)); }
+    .sheet { padding: 1.3rem 1.5rem 1.4rem; }
+    .sheet h2 { font-size: clamp(1.7rem, 4.6vw, 2.3rem); }
+    .sheet .body { margin-top: 0.6rem; font-size: 0.95rem; line-height: 1.45; }
+    .kicker { margin-bottom: 0.55rem; }
+    .letter-cta { min-height: 44px; margin-top: 0.9rem; }
+    .hint { margin-top: 0.8rem; }
+    #letter, .paper { max-height: 96svh; max-height: 96dvh; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1024,12 +1337,70 @@
     .rise, .thanks li { opacity: 1; transform: none; animation: none !important; }
     .paper { animation: none; }
   }
+
+  /* "Save the letter": the sheet alone goes to the printer, or to a PDF. */
+  @media print {
+    @page { margin: 10mm; }
+    html, body {
+      height: auto;
+      overflow: visible;
+      background: #fff;
+      color: #2b1a20;
+    }
+    #garden > *:not(#letter) { display: none !important; }
+    #letter {
+      position: static;
+      display: block;
+      width: auto;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: #fff;
+      overflow: visible;
+    }
+    #letter::backdrop { display: none !important; }
+    .paper {
+      max-height: none;
+      padding: 0 6mm 6mm;
+      border-radius: 0;
+      background: #fff;
+      box-shadow: none;
+      animation: none;
+      overflow: visible;
+    }
+    .paper::before, .paper::after { display: none; }
+    .paper-scroll {
+      max-height: none;
+      padding: 0;
+      overflow: visible;
+    }
+    .paper-x, .paper-bar, .letter-keep { display: none !important; }
+    .rise {
+      opacity: 1 !important;
+      transform: none !important;
+      animation: none !important;
+    }
+    .seal {
+      background: none;
+      color: #2b1a20;
+      border: 1px solid #a1713c;
+      box-shadow: none;
+    }
+    .letter-body p, .letter-to, .ps, .signature { color: #2b1a20; }
+    .letter-body p { orphans: 3; widows: 3; }
+    .colophon path, .colophon circle { stroke: #a1713c; }
+    .flourish path { stroke: #a1713c; }
+  }
 </style>
 </head>
 <body>
-<main id="garden" aria-label="A garden at dusk, grown for Besa">
+<main id="garden" aria-label="Ένας κήπος στο σούρουπο, φτιαγμένος για την Μπέσα">
   <div id="stage" aria-hidden="true">
     <div id="glow"></div>
+    <img id="gl-fallback" src="assets/garden-fallback.jpg" alt="" hidden>
     <canvas id="gl"></canvas>
     <canvas id="fx"></canvas>
     <div id="vignette"></div>
@@ -1037,79 +1408,150 @@
   </div>
 
   <header id="topbar">
-    <p class="wordmark">For Besa<span>A garden at dusk</span></p>
-    <button id="pause" type="button" aria-label="Pause the flower animation" aria-pressed="false">
-      <span class="icon-pause" aria-hidden="true"></span>
-      <span class="icon-play" aria-hidden="true"></span>
-    </button>
+    <p class="wordmark">Για την Μπέσα<span>Ένας κήπος στο σούρουπο</span></p>
+    <div class="topbar-actions">
+      <button id="sound" type="button" aria-label="Ο ήχος του κήπου είναι κλειστός" aria-pressed="false">
+        <svg class="icon-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.6h3.1L12 5.6v12.8L7.1 14.4H4z"/><path d="M15.4 9.2c.9.8 1.4 1.8 1.4 2.9s-.5 2.1-1.4 2.9"/><path d="M18 6.6c1.6 1.4 2.5 3.4 2.5 5.5S19.6 16 18 17.4"/></svg>
+        <svg class="icon-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.6h3.1L12 5.6v12.8L7.1 14.4H4z"/><path d="M15.6 9.8l5 4.4M20.6 9.8l-5 4.4"/></svg>
+      </button>
+      <button id="pause" type="button" aria-label="Παύση της κίνησης του λουλουδιού" aria-pressed="false">
+        <span class="icon-pause" aria-hidden="true"></span>
+        <span class="icon-play" aria-hidden="true"></span>
+      </button>
+    </div>
   </header>
+
+  <p id="flower-caption" aria-hidden="true">
+    <span id="caption-name">Κρίνος</span>
+    <span id="caption-note">Εκεί που ξεκίνησαν όλα.</span>
+  </p>
 
   <p id="stage-status" role="status" aria-live="polite" aria-atomic="true"></p>
 
-  <div id="story" role="region" aria-label="Seven chapters of the garden" tabindex="0">
+  <div id="story" role="region" aria-label="Επτά κεφάλαια του κήπου" tabindex="0">
     <section class="chapter is-active" data-index="0" data-flower="lily" aria-hidden="false">
       <article class="sheet">
+        <span class="sheet-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c-3.9 0-6.3-1.9-7-5.2 3.6-.2 6.2 1.6 7 5.2Z"/><path d="M12 13c3.9 0 6.3-1.9 7-5.2-3.6-.2-6.2 1.6-7 5.2Z"/><path d="M12 9.6c-1.6-1.4-1.6-3.4 0-5.6 1.6 2.2 1.6 4.2 0 5.6Z"/></svg>
+        </span>
         <span class="ghost" aria-hidden="true">01</span>
         <div class="sheet-inner">
-          <p class="kicker anim" style="--d:60ms">Where it starts</p>
-          <h2 data-split>It started so quietly.</h2>
-          <p class="body anim" style="--d:420ms">I never decided to love you. I just noticed one day that everything I made, I wanted you to see first.</p>
-          <p class="hint anim" style="--d:640ms"><i aria-hidden="true"></i>Slide for the next flower</p>
+          <p class="sheet-flora" aria-hidden="true">
+            <svg class="flora-sprig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c-3.9 0-6.3-1.9-7-5.2 3.6-.2 6.2 1.6 7 5.2Z"/><path d="M12 13c3.9 0 6.3-1.9 7-5.2-3.6-.2-6.2 1.6-7 5.2Z"/><path d="M12 9.6c-1.6-1.4-1.6-3.4 0-5.6 1.6 2.2 1.6 4.2 0 5.6Z"/></svg>
+            <span class="flora-name">Κρίνος</span>
+            <span class="flora-sep">·</span>
+            <span class="flora-note">Εκεί που ξεκίνησαν όλα.</span>
+          </p>
+          <p class="kicker anim" style="--d:60ms">Η αρχή</p>
+          <h2 data-split>Τίποτα δεν ήταν προγραμματισμένο.</h2>
+          <p class="body anim" style="--d:420ms">Ποιος θα μου έλεγε τότε πως ένας άνθρωπος που γνώρισα πριν από πέντε χρόνια θα γινόταν σήμερα ο άνθρωπος που δεν θέλω να λείπει από καμία μου μέρα;</p>
+          <p class="body anim" style="--d:520ms">Δεν ξέρω ποια ακριβώς στιγμή άλλαξε κάτι μέσα μου. Ξέρω μόνο πως, κάπου στην πορεία, έγινες κάτι πολύ περισσότερο από μια όμορφη συνήθεια.</p>
+          <p class="hint anim" style="--d:640ms"><i aria-hidden="true"></i>Σύρε για το επόμενο λουλούδι · άγγιξε αυτό</p>
         </div>
       </article>
     </section>
 
     <section class="chapter" data-index="1" data-flower="rose" aria-hidden="true">
       <article class="sheet">
+        <span class="sheet-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c-3.9 0-6.3-1.9-7-5.2 3.6-.2 6.2 1.6 7 5.2Z"/><path d="M12 13c3.9 0 6.3-1.9 7-5.2-3.6-.2-6.2 1.6-7 5.2Z"/><path d="M12 9.6c-1.6-1.4-1.6-3.4 0-5.6 1.6 2.2 1.6 4.2 0 5.6Z"/></svg>
+        </span>
         <span class="ghost" aria-hidden="true">02</span>
         <div class="sheet-inner">
-          <p class="kicker anim" style="--d:60ms">The small days</p>
-          <h2 data-split>My favourite days are small.</h2>
-          <p class="body anim" style="--d:420ms">Nothing happens in them. You are simply there, and somehow the whole day is softer for it.</p>
+          <p class="sheet-flora" aria-hidden="true">
+            <svg class="flora-sprig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c-3.9 0-6.3-1.9-7-5.2 3.6-.2 6.2 1.6 7 5.2Z"/><path d="M12 13c3.9 0 6.3-1.9 7-5.2-3.6-.2-6.2 1.6-7 5.2Z"/><path d="M12 9.6c-1.6-1.4-1.6-3.4 0-5.6 1.6 2.2 1.6 4.2 0 5.6Z"/></svg>
+            <span class="flora-name">Τριαντάφυλλο κήπου</span>
+            <span class="flora-sep">·</span>
+            <span class="flora-note">Οι αγαπημένες μου απλές στιγμές.</span>
+          </p>
+          <p class="kicker anim" style="--d:60ms">Οι απλές στιγμές</p>
+          <h2 data-split>Η ομορφιά βρίσκεται στα απλά.</h2>
+          <p class="body anim" style="--d:420ms">Δεν χρειάζομαι πάντα κάτι ξεχωριστό για να είμαι χαρούμενος. Μερικές φορές αρκεί να μιλάμε, να γελάμε με κάτι χαζό ή απλώς να ξέρω πως είσαι εκεί.</p>
+          <p class="body anim" style="--d:520ms">Είναι περίεργο πώς ένας άνθρωπος μπορεί να κάνει ακόμη και τις πιο συνηθισμένες στιγμές να μοιάζουν ξεχωριστές.</p>
         </div>
       </article>
     </section>
 
     <section class="chapter" data-index="2" data-flower="spider" aria-hidden="true">
       <article class="sheet">
+        <span class="sheet-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c-3.9 0-6.3-1.9-7-5.2 3.6-.2 6.2 1.6 7 5.2Z"/><path d="M12 13c3.9 0 6.3-1.9 7-5.2-3.6-.2-6.2 1.6-7 5.2Z"/><path d="M12 9.6c-1.6-1.4-1.6-3.4 0-5.6 1.6 2.2 1.6 4.2 0 5.6Z"/></svg>
+        </span>
         <span class="ghost" aria-hidden="true">03</span>
         <div class="sheet-inner">
-          <p class="kicker anim" style="--d:60ms">Only us</p>
-          <h2 data-split>We have a language nobody else speaks.</h2>
-          <p class="body anim" style="--d:420ms">One look across a room, a joke only half finished. I hope we never outgrow it.</p>
+          <p class="sheet-flora" aria-hidden="true">
+            <svg class="flora-sprig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c-3.9 0-6.3-1.9-7-5.2 3.6-.2 6.2 1.6 7 5.2Z"/><path d="M12 13c3.9 0 6.3-1.9 7-5.2-3.6-.2-6.2 1.6-7 5.2Z"/><path d="M12 9.6c-1.6-1.4-1.6-3.4 0-5.6 1.6 2.2 1.6 4.2 0 5.6Z"/></svg>
+            <span class="flora-name">Κρίνος αράχνη</span>
+            <span class="flora-sep">·</span>
+            <span class="flora-note">Ο δικός μας μικρός κόσμος.</span>
+          </p>
+          <p class="kicker anim" style="--d:60ms">Μόνο εμείς</p>
+          <h2 data-split>Ένας κόσμος που είναι μόνο δικός μας.</h2>
+          <p class="body anim" style="--d:420ms">Οι συζητήσεις μας, τα αστεία που μόνο εμείς καταλαβαίνουμε, οι μικρές μας συνήθειες και εκείνες οι στιγμές που δεν χρειάζεται καν να εξηγήσουμε τίποτα. Μου αρέσει που μπορώ να είμαι ο εαυτός μου μαζί σου, να μη χρειάζεται να προσποιούμαι τίποτα.</p>
+          <p class="body anim" style="--d:520ms">Θέλω να συνεχίσουμε να φτιάχνουμε αναμνήσεις που θα καταλαβαίνουμε μόνο εμείς.</p>
         </div>
       </article>
     </section>
 
     <section class="chapter" data-index="3" data-flower="sunflower" aria-hidden="true">
       <article class="sheet">
+        <span class="sheet-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c-3.9 0-6.3-1.9-7-5.2 3.6-.2 6.2 1.6 7 5.2Z"/><path d="M12 13c3.9 0 6.3-1.9 7-5.2-3.6-.2-6.2 1.6-7 5.2Z"/><path d="M12 9.6c-1.6-1.4-1.6-3.4 0-5.6 1.6 2.2 1.6 4.2 0 5.6Z"/></svg>
+        </span>
         <span class="ghost" aria-hidden="true">04</span>
         <div class="sheet-inner">
-          <p class="kicker anim" style="--d:60ms">The heavy days</p>
-          <h2 data-split>You don't have to shine all the time.</h2>
-          <p class="body anim" style="--d:420ms">On the days the world is too loud, I will be the quiet place where you set it down.</p>
+          <p class="sheet-flora" aria-hidden="true">
+            <svg class="flora-sprig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c-3.9 0-6.3-1.9-7-5.2 3.6-.2 6.2 1.6 7 5.2Z"/><path d="M12 13c3.9 0 6.3-1.9 7-5.2-3.6-.2-6.2 1.6-7 5.2Z"/><path d="M12 9.6c-1.6-1.4-1.6-3.4 0-5.6 1.6 2.2 1.6 4.2 0 5.6Z"/></svg>
+            <span class="flora-name">Ηλίανθος</span>
+            <span class="flora-sep">·</span>
+            <span class="flora-note">Δίπλα σου, σε όλα.</span>
+          </p>
+          <p class="kicker anim" style="--d:60ms">Οι δύσκολες μέρες</p>
+          <h2 data-split>Δεν χρειάζεται να είναι όλα τέλεια.</h2>
+          <p class="body anim" style="--d:420ms">Ξέρω πως δεν είναι όλες οι μέρες εύκολες. Δεν χρειάζεται να είσαι πάντα χαρούμενη, ούτε να έχεις πάντα απαντήσεις. Θέλω να ξέρεις πως δεν χρειάζεται να αντιμετωπίζεις τα πάντα μόνη σου.</p>
+          <p class="body anim" style="--d:520ms">Θέλω να είμαι δίπλα σου στις όμορφες μέρες, αλλά και σε εκείνες που απλώς χρειάζεσαι κάποιον να σε ακούσει.</p>
         </div>
       </article>
     </section>
 
     <section class="chapter" data-index="4" data-flower="lavender" aria-hidden="true">
       <article class="sheet">
+        <span class="sheet-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c-3.9 0-6.3-1.9-7-5.2 3.6-.2 6.2 1.6 7 5.2Z"/><path d="M12 13c3.9 0 6.3-1.9 7-5.2-3.6-.2-6.2 1.6-7 5.2Z"/><path d="M12 9.6c-1.6-1.4-1.6-3.4 0-5.6 1.6 2.2 1.6 4.2 0 5.6Z"/></svg>
+        </span>
         <span class="ghost" aria-hidden="true">05</span>
         <div class="sheet-inner">
-          <p class="kicker anim" style="--d:60ms">Listening</p>
-          <h2 data-split>Tell me the small things.</h2>
-          <p class="body anim" style="--d:420ms">The two-in-the-morning thoughts, the songs you replay, the worry you think is silly. I want all of it.</p>
+          <p class="sheet-flora" aria-hidden="true">
+            <svg class="flora-sprig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c-3.9 0-6.3-1.9-7-5.2 3.6-.2 6.2 1.6 7 5.2Z"/><path d="M12 13c3.9 0 6.3-1.9 7-5.2-3.6-.2-6.2 1.6-7 5.2Z"/><path d="M12 9.6c-1.6-1.4-1.6-3.4 0-5.6 1.6 2.2 1.6 4.2 0 5.6Z"/></svg>
+            <span class="flora-name">Λεβάντα</span>
+            <span class="flora-sep">·</span>
+            <span class="flora-note">Θέλω να σε ακούω.</span>
+          </p>
+          <p class="kicker anim" style="--d:60ms">Η ακρόαση</p>
+          <h2 data-split>Θέλω να γνωρίζω κάθε πλευρά σου.</h2>
+          <p class="body anim" style="--d:420ms">Θέλω να ακούω για όσα σε ενθουσιάζουν, για όσα σε στενοχωρούν, για τις μικρές σου σκέψεις και για όλα εκείνα που μπορεί να θεωρείς ασήμαντα.</p>
+          <p class="body anim" style="--d:520ms">Δεν χρειάζεται να έχεις κάτι σημαντικό να μου πεις για να θέλω να σε ακούσω. Ακόμα και οι πιο απλές ιστορίες σου έχουν σημασία για μένα.</p>
         </div>
       </article>
     </section>
 
     <section class="chapter" data-index="5" data-flower="hydrangea" aria-hidden="true">
       <article class="sheet">
+        <span class="sheet-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c-3.9 0-6.3-1.9-7-5.2 3.6-.2 6.2 1.6 7 5.2Z"/><path d="M12 13c3.9 0 6.3-1.9 7-5.2-3.6-.2-6.2 1.6-7 5.2Z"/><path d="M12 9.6c-1.6-1.4-1.6-3.4 0-5.6 1.6 2.2 1.6 4.2 0 5.6Z"/></svg>
+        </span>
         <span class="ghost" aria-hidden="true">06</span>
         <div class="sheet-inner">
-          <p class="kicker anim" style="--d:60ms">What's ahead</p>
-          <h2 data-split>I want the ordinary future.</h2>
-          <p class="body anim" style="--d:420ms">Groceries and slow mornings. Growing older in the same kitchen. I want to be there for all of it.</p>
+          <p class="sheet-flora" aria-hidden="true">
+            <svg class="flora-sprig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c-3.9 0-6.3-1.9-7-5.2 3.6-.2 6.2 1.6 7 5.2Z"/><path d="M12 13c3.9 0 6.3-1.9 7-5.2-3.6-.2-6.2 1.6-7 5.2Z"/><path d="M12 9.6c-1.6-1.4-1.6-3.4 0-5.6 1.6 2.2 1.6 4.2 0 5.6Z"/></svg>
+            <span class="flora-name">Ορτανσία</span>
+            <span class="flora-sep">·</span>
+            <span class="flora-note">Όσα όμορφα έρχονται.</span>
+          </p>
+          <p class="kicker anim" style="--d:60ms">Όσα έρχονται</p>
+          <h2 data-split>Όλα όσα δεν έχουμε ζήσει ακόμα.</h2>
+          <p class="body anim" style="--d:420ms">Σκέφτομαι πόσα πράγματα έχουμε ακόμα μπροστά μας. Μέρη που θα επισκεφτούμε, στιγμές που θα γελάσουμε, μικρές περιπέτειες και απλές καθημερινές μέρες.</p>
+          <p class="body anim" style="--d:520ms">Δεν ονειρεύομαι μόνο τις μεγάλες στιγμές μαζί σου. Ανυπομονώ και για όλα εκείνα τα μικρά που δεν έχουμε καν φανταστεί ακόμα.</p>
         </div>
       </article>
     </section>
@@ -1118,70 +1560,76 @@
       <article class="sheet">
         <span class="ghost" aria-hidden="true">07</span>
         <div class="sheet-inner">
-          <p class="kicker anim" style="--d:60ms">Always</p>
-          <h2 data-split>I love you.</h2>
-          <p class="body anim" style="--d:420ms">Not only tonight, not only here. Everywhere. Always.</p>
+          <p class="kicker anim" style="--d:60ms">Πάντα</p>
+          <h2 data-split>Και κάπως έτσι, όλα οδηγούν σε εσένα.</h2>
+          <p class="body anim" style="--d:420ms">Επτά λουλούδια, επτά μικρά κομμάτια από όσα αισθάνομαι και δεν καταφέρνω πάντα να σου πω. Κάθε ένα διαφορετικό, όπως και κάθε στιγμή μας.</p>
+          <p class="body anim" style="--d:520ms">Αν μπορούσα να κρατήσω κάτι από όλα όσα έχουμε ζήσει, θα ήταν η ευκαιρία να συνεχίσουμε να δημιουργούμε καινούργιες αναμνήσεις. Και αυτός ο κήπος; Είναι απλώς ένας μικρός τρόπος να σου δείξω πόσο ξεχωριστή είσαι για μένα. Αλλά έχω κρατήσει κάτι ακόμα για σένα.</p>
           <button id="open-letter" class="letter-cta anim" style="--d:560ms" type="button">
-            Read the letter
+            Άνοιξε το γράμμα σου
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="secret-tulip" class="letter-cta secret-cta anim" style="--d:640ms" type="button" hidden>
+            Έχω κάτι ακόμα για σένα
           </button>
         </div>
       </article>
     </section>
   </div>
 
-  <nav id="nav" aria-label="Chapter navigation">
+  <nav id="nav" aria-label="Πλοήγηση στα κεφάλαια">
     <div class="nav-inner">
-      <button id="previous-chapter" class="nav-btn" type="button" aria-label="Previous chapter">
+      <button id="previous-chapter" class="nav-btn" type="button" aria-label="Προηγούμενο κεφάλαιο">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <div id="ticks" role="progressbar" aria-label="Chapter progress" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1">
-        <span class="tick is-current"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span>
+      <div id="ticks" aria-label="Πρόοδος κεφαλαίων">
+        <button class="tick is-current" type="button" aria-label="Κεφάλαιο 1: Κρίνος" aria-current="true"></button><button class="tick" type="button" aria-label="Κεφάλαιο 2: Τριαντάφυλλο κήπου"></button><button class="tick" type="button" aria-label="Κεφάλαιο 3: Κρίνος αράχνη"></button><button class="tick" type="button" aria-label="Κεφάλαιο 4: Ηλίανθος"></button><button class="tick" type="button" aria-label="Κεφάλαιο 5: Λεβάντα"></button><button class="tick" type="button" aria-label="Κεφάλαιο 6: Ορτανσία"></button><button class="tick" type="button" aria-label="Κεφάλαιο 7: Το μπουκέτο σου"></button>
       </div>
-      <button id="next-chapter" class="nav-btn" type="button" aria-label="Next chapter">
+      <button id="next-chapter" class="nav-btn" type="button" aria-label="Επόμενο κεφάλαιο">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </div>
   </nav>
 
   <section id="bloom-info" class="sr-only" aria-labelledby="badge">
-    <h2 id="badge">Lily</h2>
-    <p id="note-preview">For you.</p>
-    <p id="flower-loading" hidden>Opening the next flower...</p>
+    <h2 id="badge">Κρίνος</h2>
+    <p id="note-preview">Εκεί που ξεκίνησαν όλα.</p>
+    <p id="flower-loading" hidden>Ανοίγει το επόμενο λουλούδι…</p>
     <p id="garden-hint"></p>
   </section>
 
   <dialog id="letter" aria-labelledby="letter-title">
     <article class="paper">
-      <button class="paper-x" type="button" data-close-letter aria-label="Close the letter">
+      <button class="paper-x" type="button" data-close-letter aria-label="Κλείσιμο του γράμματος">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
       </button>
       <div class="paper-scroll">
         <div class="letter-head rise" style="--ld:40ms">
-          <span class="seal" aria-hidden="true">B</span>
+          <span class="seal" aria-hidden="true">Μ</span>
         </div>
-        <h2 id="letter-title" class="letter-to rise" style="--ld:120ms">For Besa,</h2>
+        <h2 id="letter-title" class="letter-to rise" style="--ld:120ms">Για την Μπέσα μου,</h2>
         <div class="letter-rule rise" style="--ld:180ms" aria-hidden="true"></div>
         <div class="letter-body">
-          <p class="rise" style="--ld:260ms">I make a lot of things — half-finished projects, late-night ideas, things that almost work. This is the first thing I've made where the whole point was you.</p>
-          <p class="rise" style="--ld:340ms">You are the softest part of my life, the place I go when the day has been too loud. I don't always say that out loud, so I grew you a garden instead.</p>
-          <p class="thanks-lead rise" style="--ld:420ms">Seven flowers, for seven things I don't say enough. Thank you for:</p>
-          <ul class="thanks">
-            <li style="--n:0">staying.</li>
-            <li style="--n:1">the quiet.</li>
-            <li style="--n:2">listening.</li>
-            <li style="--n:3">choosing me on ordinary days.</li>
-            <li style="--n:4">being gentle with me.</li>
-            <li style="--n:5">making me want to be better.</li>
-            <li style="--n:6">being exactly who you are.</li>
-          </ul>
-          <p class="letter-close rise" style="--ld:1000ms">Whatever grows here, grows for you.</p>
+          <p class="rise" style="--ld:260ms">Δεν ήξερα ακριβώς πώς να σου δείξω όλα όσα αισθάνομαι, γι' αυτό αποφάσισα να φτιάξω κάτι δικό μας.</p>
+          <p class="rise" style="--ld:330ms">Ξέρεις πως μου αρέσει να δημιουργώ πράγματα, να παίρνω μικρά κομμάτια, σαν Lego, και να τα ενώνω μέχρι να γίνουν κάτι ολοκληρωμένο. Αυτή τη φορά, όμως, κάθε κομμάτι είχε έναν διαφορετικό λόγο να υπάρχει. Εσύ.</p>
+          <p class="rise" style="--ld:400ms">Πέντε χρόνια γνωριμίας, τόσες συζητήσεις, γέλια, αναμνήσεις και στιγμές. Και κάπως, χωρίς να το καταλάβω, από άνθρωπος που ήθελα απλώς να έχω στη ζωή μου, έγινες ο άνθρωπος με τον οποίο θέλω να μοιράζομαι όλο και περισσότερα.</p>
+          <p class="rise" style="--ld:470ms">Μου αρέσει να είμαι μαζί σου. Μου αρέσει να σε ακούω, να σε πειράζω, να γελάμε και να περνάμε χρόνο μαζί, ακόμα κι όταν δεν κάνουμε απολύτως τίποτα. Δεν χρειάζεται να συμβαίνει κάτι σπουδαίο. Για μένα, πολλές φορές, το σπουδαίο είναι απλώς ότι είσαι εκεί.</p>
+          <p class="rise" style="--ld:540ms">Θέλω να ξέρεις πως δεν περιμένω να είσαι πάντα καλά. Δεν χρειάζεται να είσαι τέλεια, να έχεις πάντα καλή διάθεση ή να ξέρεις τι να πεις. Θέλω να μπορώ να είμαι δίπλα σου σε όλες σου τις εκδοχές, στις όμορφες αλλά και στις δύσκολες.</p>
+          <p class="rise" style="--ld:610ms">Υπάρχουν και πράγματα που δεν μου είναι πάντα εύκολο να εκφράσω. Μερικές φορές σκέφτομαι υπερβολικά, ανησυχώ περισσότερο απ' όσο χρειάζεται και αφήνω το μυαλό μου να δημιουργεί σενάρια. Ξέρω πως είναι κάτι που πρέπει να δουλέψω κι εγώ. Δεν θέλω οι φόβοι μου να γίνονται βάρος για σένα. Θέλω απλώς να μπορούμε να μιλάμε ανοιχτά, να καταλαβαίνουμε ο ένας τον άλλον και να προχωράμε μαζί.</p>
+          <p class="rise" style="--ld:680ms">Δεν ξέρω ακριβώς πώς θα είναι το μέλλον μας. Ξέρω όμως πως θέλω να το ανακαλύψουμε. Θέλω τις βόλτες μας, τα ταξίδια μας, τις αυθόρμητες αποφάσεις, τις ατελείωτες συζητήσεις και όλα εκείνα τα μικρά πράγματα που κάποια μέρα θα θυμόμαστε και θα γελάμε.</p>
+          <p class="rise" style="--ld:750ms">Σε ευχαριστώ που είσαι στη ζωή μου. Για τον άνθρωπο που είσαι, για όσα μοιραζόμαστε και για όλες τις στιγμές που έχουμε ακόμα μπροστά μας.</p>
+          <p class="rise" style="--ld:820ms">Αν μπορούσα να σου δώσω κάτι μαζί με αυτόν τον κήπο, θα ήταν η δυνατότητα να βλέπεις τον εαυτό σου όπως τον βλέπω εγώ: σαν έναν άνθρωπο που κάνει τον κόσμο μου λίγο πιο όμορφο απλώς και μόνο επειδή υπάρχει.</p>
+          <p class="rise" style="--ld:890ms">Σ' αγαπώ, Μπέσα μου.</p>
+          <p class="rise" style="--ld:950ms">Και αν κάποια στιγμή μαραθεί κάποιο λουλούδι, μην ανησυχείς. Θα σου μεγαλώσω άλλο ένα.</p>
         </div>
         <div class="sign rise" style="--ld:1080ms">
           <svg class="flourish" viewBox="0 0 132 22" aria-hidden="true"><path d="M3 15C22 4 38 18 55 11c16-6 30-9 47-2 9 4 17 6 27 3"/></svg>
-          <p class="signature">always, yours</p>
+          <p class="signature">Πάντα δικός σου.</p>
         </div>
-        <p class="ps rise" style="--ld:1140ms"><b>P.S.</b>If a flower ever wilts, I'll grow you another.</p>
+        <p class="ps rise" style="--ld:1140ms"><b>Υ.Γ.</b>Αυτός ο κήπος θα είναι πάντα δικός σου.</p>
+        <button id="print-letter" class="letter-keep rise" style="--ld:1170ms" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 18.5h15"/></svg>
+          Κράτησε το γράμμα σε PDF
+        </button>
         <svg class="colophon rise" style="--ld:1200ms" viewBox="0 0 100 100" aria-hidden="true">
           <path d="M50 89V57M50 74C39 62 28 62 21 68c8 11 18 13 29 6ZM50 81c11-12 22-12 29-6-8 11-18 13-29 6Z" />
           <path d="M50 18c-12 11-13 22 0 31 13-9 12-20 0-31ZM68 34c-16 0-23 8-20 23 15 3 23-4 20-23ZM67 58c-5-15-16-19-28-10 4 15 14 19 28 10ZM33 58c5-15 16-19 28-10-4 15-14 19-28 10ZM32 34c16 0 23 8 20 23-15 3-23-4-20-23Z" />
@@ -1189,7 +1637,8 @@
         </svg>
       </div>
       <div class="paper-bar">
-        <button class="paper-close" type="button" data-close-letter>Keep it</button>
+        <button id="save-flower" class="paper-save" type="button">Κράτησε ένα κομμάτι του κήπου</button>
+        <button class="paper-close" type="button" data-close-letter>Θα το κρατήσω</button>
       </div>
     </article>
   </dialog>
@@ -1202,22 +1651,24 @@
           <path d="M50 18c-12 11-13 22 0 31 13-9 12-20 0-31ZM68 34c-16 0-23 8-20 23 15 3 23-4 20-23ZM67 58c-5-15-16-19-28-10 4 15 14 19 28 10ZM33 58c5-15 16-19 28-10-4 15-14 19-28 10ZM32 34c16 0 23 8 20 23-15 3-23-4-20-23Z" />
           <circle cx="50" cy="50" r="3" />
         </svg>
-        <p class="intro-kicker">A garden at dusk</p>
-        <h2 id="intro-title" tabindex="-1">For Besa</h2>
+        <p class="intro-kicker">Ένας κήπος στο σούρουπο</p>
+        <h2 id="intro-title" tabindex="-1">Για την Μπέσα</h2>
         <div class="intro-rule" aria-hidden="true"></div>
-        <p id="intro-lede">I don't always know how to say it. So I grew you a garden instead.</p>
-        <p id="intro-status" role="status" aria-atomic="true">Growing the first flower...</p>
-        <p id="intro-error" hidden role="alert">The first flower could not open.</p>
-        <button id="enter-garden" type="button" disabled>Step inside</button>
-        <button id="intro-retry" type="button" hidden>Try again</button>
+        <p id="intro-lede">Πέντε χρόνια ιστορίας. Ένα σωρό αναμνήσεις. Και ένας κήπος μόνο για σένα.</p>
+        <p id="intro-status" role="status" aria-atomic="true">Μεγαλώνει το πρώτο λουλούδι…</p>
+        <p id="intro-error" hidden role="alert">Το πρώτο λουλούδι δεν μπόρεσε να ανοίξει.</p>
+        <button id="enter-garden" type="button" disabled>Ας αρχίσουμε</button>
+        <button id="resume-garden" type="button" hidden>Συνέχισε από εκεί που έμεινες</button>
+        <button id="intro-retry" type="button" hidden>Δοκίμασε ξανά</button>
       </div>
     </div>
   </dialog>
 
   <p id="garden-status" class="sr-only" aria-live="polite" aria-atomic="true"></p>
   <p id="motion-status" class="sr-only" aria-live="polite" aria-atomic="true"></p>
-  <p id="garden-error" hidden role="alert">The garden could not open. Please refresh the page to try again.</p>
+  <p id="garden-error" hidden role="alert">Ο κήπος δεν μπόρεσε να ανοίξει. Ανανέωσε τη σελίδα για να δοκιμάσεις ξανά.</p>
 </main>
+<noscript><p id="noscript-note">Για να ανοίξει ο κήπος και να ανθίσουν τα λουλούδια, χρειάζεται να είναι ενεργοποιημένη η JavaScript στο πρόγραμμα περιήγησής σου.</p></noscript>
 
 <script>
 // ============================================================================
@@ -2202,26 +2653,253 @@ function buildBouquetScene() {
   addConnections(5800, [1.0, 0.95, 0.95]);
 }
 // ============================================================================
+// 8B. HIDDEN BONUS: REMBRANDT TULIPS (ported from tulip.html, phone-scaled)
+// ============================================================================
+// Tulip goblet tepal surface: rounded bowl base, smooth concave cup, subtle dorsal keel, gentle rim flare
+function tulipSurface(o) {
+  const N = 140, R = new Float32Array(N + 1), Zt = new Float32Array(N + 1), PH = new Float32Array(N + 1);
+  let r = 0.04 * o.L, z = 0;
+  for (let i = 0; i <= N; i++) {
+    const u = i / N;
+    const ph = o.phi0 - o.cup * Math.sin(Math.PI * Math.pow(u, 0.74)) + o.lip * Math.pow(u, 3.0);
+    R[i] = r; Zt[i] = z; PH[i] = ph;
+    r += Math.sin(ph) * o.L / N; z += Math.cos(ph) * o.L / N;
+  }
+  const ca = Math.cos(o.az), sa = Math.sin(o.az);
+  // Broad oval tulip tepal silhouette (wide mid-belly, rounded-pointed tip)
+  const width = u => o.W * Math.pow(Math.sin(Math.PI * Math.pow(clamp(u, 0, 1), 0.68)), 0.56);
+  function pos(u, v) {
+    const uc = clamp(u, 0, 1), f = uc * N, i = Math.min(N - 1, f | 0), t = f - i;
+    const rr = R[i] + (R[i + 1] - R[i]) * t, zz = Zt[i] + (Zt[i + 1] - Zt[i]) * t, ph = PH[i] + (PH[i + 1] - PH[i]) * t;
+    const w = width(uc);
+    const nr = -Math.cos(ph), nz = Math.sin(ph);
+    const tw = o.tw * uc, ct = Math.cos(tw), st = Math.sin(tw);
+    const off = w * (
+      -o.k * (1.0 - 0.30 * uc) * v * v
+      + o.ruf * Math.sin(uc * o.fr + o.ph + v * 1.6) * v * v * smooth(0.45, 0.95, uc)
+      - 0.075 * Math.exp(-(v * v) / 0.025) * Math.sin(Math.PI * uc)
+    );
+    const sv = v * w;
+    const sideAmt = sv * ct - off * st, nAmt = sv * st + off * ct;
+    const rad = rr + nr * nAmt, zloc = zz + nz * nAmt, tang = sideAmt + o.bend * uc * uc * o.L;
+    return [ca * rad - sa * tang, sa * rad + ca * tang, zloc];
+  }
+  function inner(u) { const i = Math.round(clamp(u, 0, 1) * N), ph = PH[i]; return [-Math.cos(ph) * ca, -Math.cos(ph) * sa, Math.sin(ph)]; }
+  return { pos, width, inner };
+}
+
+const TULIP_C = {
+  crimson: [0.84, 0.08, 0.28], pink: [0.96, 0.35, 0.54], pale: [1.0, 0.88, 0.91], deep: [0.42, 0.01, 0.14],
+  indigo: [0.12, 0.03, 0.20], gold: [0.94, 0.78, 0.20], backPink: [0.82, 0.44, 0.56], backGreen: [0.60, 0.68, 0.34],
+  wiltY: [0.90, 0.72, 0.28], wiltP: [0.82, 0.34, 0.48], leafD: [0.11, 0.27, 0.12], leafL: [0.34, 0.54, 0.36],
+};
+
+function addTulipTepal(fr, o, mode, nPts, nHair) {
+  const S = tulipSurface(o);
+  const flameSeed = rnd(0, 40);
+  for (let i = 0; i < qualityCount(nPts); i++) {
+    const u = Math.pow(rand(), 0.86), v = rnd(-1, 1), av = Math.abs(v);
+    const P = S.pos(u, v), e = 0.004;
+    const Pu = S.pos(u + e, v), Pv = S.pos(u, v + e);
+    let nl = norm(cross([Pu[0] - P[0], Pu[1] - P[1], Pu[2] - P[2]], [Pv[0] - P[0], Pv[1] - P[1], Pv[2] - P[2]]));
+    const ni = S.inner(u); if (nl[0] * ni[0] + nl[1] * ni[1] + nl[2] * ni[2] < 0) nl = [-nl[0], -nl[1], -nl[2]];
+    let n = fr.dir(nl);
+    const W = fr.pt(P);
+    let front = n[2] > 0; if (!front) n = [-n[0], -n[1], -n[2]];
+    let c;
+    if (mode === 'leaf') {
+      c = mix3(TULIP_C.leafD, TULIP_C.leafL, 0.28 + 0.52 * rand() * u);
+      const rib = 0.5 + 0.5 * Math.cos(v * 24.0);
+      c = mix3(c, TULIP_C.leafL, 0.16 * rib + (av < 0.06 ? 0.45 : 0));
+    } else if (mode === 'wilt') {
+      const flame = 0.5 + 0.5 * Math.sin(v * 16.0 + Math.sin(u * 8.0 + flameSeed) * 2.0);
+      c = mix3(TULIP_C.wiltY, TULIP_C.wiltP, smooth(0.22, 0.88, av) * 0.78 + 0.22 * flame);
+      c = mix3(c, TULIP_C.pale, smooth(0.84, 1.0, av) * 0.78);
+      const eye = 1.0 - smooth(0.10, 0.30, u);
+      c = mix3(c, TULIP_C.indigo, eye * 0.85);
+    } else if (front) {
+      // Rembrandt feathered flames + crimson/rose body + pale rims
+      const flame = 0.5 + 0.5 * Math.sin(v * 17.0 + Math.sin(u * 8.5 + flameSeed) * 2.1);
+      const flameMask = smooth(0.25, 0.85, flame) * smooth(0.20, 0.90, u);
+      c = mix3(TULIP_C.crimson, TULIP_C.pink, smooth(0.30, 0.86, av));
+      if (av < 0.14 && u > 0.25) c = mix3(c, TULIP_C.deep, 0.35 * (1 - av / 0.14));
+      c = mix3(c, TULIP_C.pale, Math.max(flameMask * 0.62, Math.max(smooth(0.82, 1.0, av), smooth(0.88, 1.0, u) * 0.55)));
+      // Classic tulip dark indigo-plum basal eye ringed with warm gold inside the throat
+      const eye = 1.0 - smooth(0.10, 0.31, u);
+      const goldRing = smooth(0.16, 0.26, u) * (1.0 - smooth(0.26, 0.38, u));
+      c = mix3(c, TULIP_C.indigo, eye * 0.92);
+      c = mix3(c, TULIP_C.gold, goldRing * 0.78);
+    } else {
+      c = mix3(TULIP_C.backPink, TULIP_C.backGreen, (1 - smooth(0.0, 0.42, u)) * 0.72);
+      c = mix3(c, TULIP_C.pale, smooth(0.82, 1.0, av) * 0.65);
+    }
+    const diff = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+    let sh = (0.38 + 0.8 * diff) * (0.58 + 0.42 * smooth(0, 0.28, u)) * (0.84 + 0.3 * rand());
+    if (rand() < 0.04) sh *= 1.5;
+    c = [Math.min(1, c[0] * sh), Math.min(1, c[1] * sh), Math.min(1, c[2] * sh)];
+    put(PTS, W, c, [0, 0, 0], rand(), 0);
+    if (i % 14 === 0) surfSamples.push(W);
+  }
+  for (let i = 0; i < qualityCount(nHair); i++) {
+    const u = 0.06 + 0.94 * Math.pow(rand(), 0.8), v = rand() < 0.5 ? -1 : 1;
+    const P = S.pos(u, v), Q = S.pos(Math.min(1.02, u + 0.03 * rnd(-1, 2)), v * 1.28);
+    let d = norm([Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]]);
+    d = norm([d[0] + rnd(-.42, .42), d[1] + rnd(-.42, .42), d[2] + rnd(-.42, .42)]);
+    const len = o.L * rnd(0.024, 0.072) * (rand() < 0.08 ? 2.1 : 1) * (mode === 'leaf' ? 0.58 : 1);
+    const W = fr.pt(P), V = fr.dir(d).map(x => x * len);
+    const base = mode === 'leaf' ? [0.46, 0.64, 0.40] : mode === 'wilt' ? [0.96, 0.88, 0.62] : [0.98, 0.82, 0.87];
+    const tip = mode === 'leaf' ? [0.72, 0.84, 0.62] : [1, 0.96, 0.96];
+    const seed = rand();
+    put(HAIR, W, base, V, seed, 0); put(HAIR, W, tip, V, seed, 1);
+  }
+}
+
+function tulipTepalOpts(L, az, inner, openBoost) {
+  return {
+    L: L * (inner ? rnd(0.92, 1.0) : rnd(0.95, 1.04)),
+    W: L * (inner ? rnd(0.28, 0.33) : rnd(0.26, 0.31)),
+    az,
+    // Open goblet angle so the dark-gold throat & stamens inside are clearly visible
+    phi0: (inner ? 0.82 : 0.94) + openBoost + rnd(-0.04, 0.04),
+    cup:  (inner ? 0.48 : 0.56) - openBoost * 0.45 + rnd(-0.04, 0.04),
+    lip:  rnd(0.16, 0.32) + openBoost * 0.35,
+    tw:   rnd(-0.24, 0.24),
+    bend: rnd(-0.06, 0.06),
+    k:    inner ? rnd(0.30, 0.38) : rnd(0.34, 0.44),
+    ruf:  rnd(0.06, 0.14),
+    fr:   rnd(12, 18),
+    ph:   rnd(0, TAU),
+  };
+}
+
+// 6 sturdy upright dark-violet anthers dusted with golden pollen around a 3-lobed pale green pistil
+function addTulipStamens(fr, L) {
+  const base = rnd(0, TAU);
+  // Central 3-lobed chartreuse-cream pistil column
+  for (let k = 0; k < qualityCount(760); k++) {
+    const t = rand(), th = rnd(0, TAU);
+    const lobe = 1.0 + 0.26 * Math.cos(3.0 * th) * smooth(0.62, 1.0, t);
+    const rad = (0.036 + 0.025 * smooth(0.68, 1.0, t)) * L * lobe * Math.sqrt(rand());
+    const p = [rad * Math.cos(th), rad * Math.sin(th), L * 0.48 * t];
+    const c = mix3([0.52, 0.68, 0.28], [0.90, 0.94, 0.58], smooth(0.55, 1.0, t));
+    const sh = rnd(0.75, 1.15);
+    put(PTS, fr.pt(p), c.map(x => Math.min(1, x * sh)), [0, 0, 0], rand(), 0);
+  }
+  // 6 upright stamens
+  for (let i = 0; i < 6; i++) {
+    const a = base + i * TAU / 6 + rnd(-0.16, 0.16);
+    const len = L * rnd(0.46, 0.55), spread = rnd(0.16, 0.24);
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const at = t => {
+      const r = spread * len * Math.sin(t * 1.45);
+      const z = len * t;
+      return [ca * r, sa * r, z];
+    };
+    for (let k = 0; k < qualityCount(360); k++) {
+      const t = rand() * 0.60, p = at(t), j = 0.010 * L;
+      const c = mix3([0.24, 0.14, 0.30], [0.60, 0.50, 0.28], t);
+      put(PTS, fr.pt([p[0] + rnd(-j, j), p[1] + rnd(-j, j), p[2] + rnd(-j, j)]), c, [0, 0, 0], rand(), 0);
+    }
+    for (let k = 0; k < qualityCount(500); k++) {
+      const t = 0.56 + 0.44 * rand(), p = at(t), th = rnd(0, TAU);
+      const rad = 0.024 * L * Math.sin(Math.PI * ((t - 0.56) / 0.44));
+      const ap = [p[0] + rad * Math.cos(th), p[1] + rad * Math.sin(th), p[2]];
+      const pollen = rand() < 0.42;
+      const c = pollen ? [0.98, 0.84, 0.18] : [0.14, 0.06, 0.22];
+      put(PTS, fr.pt(ap), c, [0, 0, 0], rand(), 0);
+    }
+  }
+}
+
+function addTulip(center, axis, L, opts = {}) {
+  const fr = frame(center, axis), base = rnd(0, TAU), droop = !!opts.wilt;
+  const openBoost = opts.open ?? (droop ? 0.24 : 0.12);
+  const n = opts.n || 14000;
+  for (let k = 0; k < 2; k++) for (let i = 0; i < 3; i++) {
+    const az = base + i * TAU / 3 + (k ? TAU / 6 : 0) + rnd(-0.08, 0.08);
+    addTulipTepal(fr, tulipTepalOpts(L, az, k === 1, openBoost), droop ? 'wilt' : 'tulip', k ? n : n * 0.88 | 0, droop ? 450 : 620);
+  }
+  addTulipStamens(fr, L);
+}
+
+function addTulipLeaf(origin, axis, az, L) {
+  const fr = frame(origin, axis);
+  addTulipTepal(fr, { L, W: L * 0.22, az, phi0: rnd(0.55, 0.85), cup: rnd(0.18, 0.34), lip: rnd(0.25, 0.5), tw: rnd(-0.5, 0.5), bend: rnd(-0.12, 0.12), k: 0.36, ruf: 0.10, fr: 9, ph: rnd(0, TAU) }, 'leaf', 7200, 200);
+}
+
+function addTulipBud(center, axis, L) {
+  const fr = frame(center, axis);
+  for (let i = 0; i < qualityCount(9000); i++) {
+    const s = rand(), th = rnd(0, TAU), seam = Math.cos(3 * th);
+    const rad = 0.24 * L * Math.pow(Math.sin(Math.PI * Math.pow(s, 0.66)), 0.74) * (1 + 0.08 * seam);
+    const p = fr.pt([rad * Math.cos(th), rad * Math.sin(th), s * L]);
+    let n = fr.dir(norm([Math.cos(th), Math.sin(th), 0.22 - s * 0.45])); if (n[2] < 0) n = n.map(x => -x);
+    let c = mix3([0.32, 0.54, 0.20], [0.88, 0.34, 0.48], smooth(0.30, 0.90, s));
+    if (seam < -0.72) c = mix3(c, [0.24, 0.42, 0.16], 0.55);
+    const sh = (0.32 + 0.8 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2])) * rnd(0.85, 1.15);
+    put(PTS, p, c.map(x => Math.min(1, x * sh)), [0, 0, 0], rand(), 0);
+    if (i % 14 === 0) surfSamples.push(p);
+    if (i % 22 === 0) {
+      const d = fr.dir(norm([Math.cos(th) + rnd(-.4, .4), Math.sin(th) + rnd(-.4, .4), rnd(-.3, .5)])).map(x => x * L * rnd(0.02, 0.05));
+      const seed = rand(); put(HAIR, p, [0.86, 0.88, 0.60], d, seed, 0); put(HAIR, p, [1, 0.98, 0.92], d, seed, 1);
+    }
+  }
+}
+
+
+function buildTulipScene() {
+  const root = [0.12, -2.5, -0.35];
+  // Exact 3 hero blooms + 1 side-angled golden-rose bloom + 1 upright crown bud,
+  // tilted forward toward the camera so the inside of every flower cup is clearly visible
+  const F = [
+    { c: [-0.52, 0.78, 0.05], a: [-0.46, 0.14, 0.88], L: 1.08, open: 0.12 },
+    { c: [0.54, 0.16, 0.30],  a: [0.18, 0.04, 0.98],  L: 1.12, open: 0.10 },
+    { c: [-0.58, -0.84, 0.16], a: [-0.30, -0.28, 0.91], L: 1.10, open: 0.20 },
+  ];
+  const wilt = { c: [0.76, -0.78, -0.02], a: [0.34, -0.58, 0.74], L: 0.94, open: 0.22 };
+  const bud  = { c: [0.30, 1.18, -0.26], a: [0.22, 0.94, 0.26], L: 0.70 };
+
+  for (const f of [...F, wilt, bud]) {
+    const ax = norm(f.a), back = [f.c[0] - ax[0] * 0.75, f.c[1] - ax[1] * 0.75 - 0.32, f.c[2] - ax[2] * 0.75];
+    addStem(f.c, back, root, 0.032);
+  }
+
+  addTulipLeaf([0.05, 0.55, -0.30], [0.20, 0.90, 0.30], 0.3, 1.05);
+  addTulipLeaf([0.08, -0.30, -0.30], [-0.14, 0.90, 0.30], 2.6, 1.02);
+  addTulipLeaf([0.18, -0.60, -0.34], [0.48, 0.72, 0.30], 0.0, 1.12);
+  addTulipLeaf([0.08, -1.45, -0.30], [-0.48, 0.65, 0.38], 3.3, 1.00);
+  addTulipLeaf([0.48, 0.75, -0.38], [0.55, 0.65, 0.24], 0.4, 0.88);
+
+  addTulipBud(bud.c, bud.a, bud.L);
+  addTulip(wilt.c, wilt.a, wilt.L, { wilt: true, open: wilt.open, n: 9500 });
+  for (const f of F) addTulip(f.c, f.a, f.L, { open: f.open, n: 14000 });
+
+  addConnections(6000, [1.0, 0.95, 0.95]);
+}
+
+// ============================================================================
 // 9. FLOWER REGISTRY (also used inside the scene worker)
 // ============================================================================
 const FLOWER_META = {
-  lily:      { label: 'Lily',          camW: 6.2, camY: 0.24, spanY: 2.15, spanX: 1.95, build: buildLilyScene },
-  rose:      { label: 'Garden rose',   camW: 7.2, camY: 0.26, spanY: 2.65, spanX: 2.45, build: buildRoseScene },
-  spider:    { label: 'Spider lily',   camW: 7.6, camY: 0.28, spanY: 2.85, spanX: 2.65, build: buildSpiderLilyScene },
-  sunflower: { label: 'Sunflower',     camW: 7.4, camY: 0.26, spanY: 2.75, spanX: 2.55, build: buildSunflowerScene },
-  lavender:  { label: 'Lavender',      camW: 7.4, camY: 0.26, spanY: 2.75, spanX: 2.45, build: buildLavenderScene },
-  hydrangea: { label: 'Hydrangea',     camW: 7.2, camY: 0.26, spanY: 2.65, spanX: 2.45, build: buildHydrangeaScene },
-  bouquet:   { label: 'Your bouquet',  camW: 7.8, camY: 0.28, spanY: 2.95, spanX: 2.75, build: buildBouquetScene }
+  lily:      { label: 'Κρίνος',             camW: 6.2, camY: 0.24, spanY: 2.15, spanX: 1.95, build: buildLilyScene },
+  rose:      { label: 'Τριαντάφυλλο κήπου', camW: 7.2, camY: 0.26, spanY: 2.65, spanX: 2.45, build: buildRoseScene },
+  spider:    { label: 'Κρίνος αράχνη',      camW: 7.6, camY: 0.28, spanY: 2.85, spanX: 2.65, build: buildSpiderLilyScene },
+  sunflower: { label: 'Ηλίανθος',           camW: 7.4, camY: 0.26, spanY: 2.75, spanX: 2.55, build: buildSunflowerScene },
+  lavender:  { label: 'Λεβάντα',            camW: 7.4, camY: 0.26, spanY: 2.75, spanX: 2.45, build: buildLavenderScene },
+  hydrangea: { label: 'Ορτανσία',           camW: 7.2, camY: 0.26, spanY: 2.65, spanX: 2.45, build: buildHydrangeaScene },
+  bouquet:   { label: 'Το μπουκέτο σου',    camW: 7.8, camY: 0.28, spanY: 2.95, spanX: 2.75, build: buildBouquetScene },
+  tulip:     { label: 'Τουλίπα',            camW: 6.5, camY: 0.22, spanY: 2.25, spanX: 2.00, build: buildTulipScene }
 };
 /* BUILDERS:END */
 
 const FLOWER_NOTES = {
-  lily: 'For you.',
-  rose: 'Our ordinary days.',
-  spider: 'Only us.',
-  sunflower: 'Still, always.',
-  lavender: 'Here for you.',
-  hydrangea: 'More days together.'
+  lily: 'Εκεί που ξεκίνησαν όλα.',
+  rose: 'Οι αγαπημένες μου απλές στιγμές.',
+  spider: 'Ο δικός μας μικρός κόσμος.',
+  sunflower: 'Δίπλα σου, σε όλα.',
+  lavender: 'Θέλω να σε ακούω.',
+  hydrangea: 'Όσα όμορφα έρχονται.',
+  tulip: 'Ένα μικρό μυστικό.'
 };
 const FLOWER_TINTS = {
   lily: '#d99aab',
@@ -2230,21 +2908,84 @@ const FLOWER_TINTS = {
   sunflower: '#dcae65',
   lavender: '#a69aca',
   hydrangea: '#83a9b5',
-  bouquet: '#dda77f'
+  bouquet: '#dda77f',
+  tulip: '#e58aa5'
 };
 
 // ============================================================================
 // 10. WEBGL RENDERER
 // ============================================================================
 const cv = document.getElementById('gl');
-const gl = cv.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: false });
+// The exact vertical extent of the flower on the canvas, in CSS pixels from
+// its top edge. It comes from the same projection the shader uses, so the
+// fit below is true for every bloom, phone and aspect ratio.
+let extentCache = { key: '', top: 0, bottom: 0, valid: false };
+function flowerExtent() {
+  const cacheKey = `${currentFlower}:${W}x${H}`;
+  if (extentCache.key === cacheKey) return extentCache;
+  const meta = FLOWER_META[currentFlower];
+  const pts = currentScene && currentScene.key === currentFlower ? currentScene.pts : null;
+  if (!meta || !pts || !pts.length) {
+    extentCache = { key: '', valid: false };
+    return extentCache;
+  }
+  const asp = W / H;
+  const F = (asp < 0.85 ? 0.82 : 0.78) * Math.min(meta.camW / meta.spanY, (meta.camW * asp) / meta.spanX);
+  let topNdc = -1, bottomNdc = 1;
+  for (let i = 0; i < pts.length; i += 11) {
+    // Petal tips reach past their anchors along the stored direction, by up
+    // to 1.45× in the shader; include that so no tip is cut off.
+    const y = pts[i + 1] + pts[i + 10] * pts[i + 7] * 1.45;
+    const w = meta.camW - pts[i + 2];
+    if (w <= 0.05) continue;
+    const ndc = ((y + meta.camY) * F) / w;
+    if (ndc > topNdc) topNdc = ndc;
+    if (ndc < bottomNdc) bottomNdc = ndc;
+  }
+  // The flower sways and turns, which tips its tallest points towards the
+  // camera and makes them rise on screen; keep a margin for that.
+  extentCache = {
+    key: cacheKey,
+    top: H * (1 - topNdc) / 2 - H * 0.05,
+    bottom: H * (1 - bottomNdc) / 2 + H * 0.03,
+    valid: true
+  };
+  return extentCache;
+}
+let gl = cv.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: false });
 const fx = document.getElementById('fx');
-const fxCtx = fx.getContext('2d');
+let fxCtx = fx.getContext('2d');
+const fallbackImg = document.getElementById('gl-fallback');
+const WEBGL_OK = Boolean(gl && fxCtx);
 
-if (!gl || !fxCtx) {
-  const errorEl = document.getElementById('garden-error');
-  errorEl.hidden = false;
-  throw new Error('The garden could not initialize its drawing canvases.');
+if (!WEBGL_OK) {
+  // No WebGL on this phone: swap in silent no-op drawing targets and show a
+  // still garden photograph, so the chapters and the letter still open.
+  const GL_CONSTANTS = {
+    COLOR_BUFFER_BIT: 16384, DEPTH_BUFFER_BIT: 256, DEPTH_TEST: 2929, LEQUAL: 515,
+    BLEND: 3042, SRC_ALPHA: 770, ONE_MINUS_SRC_ALPHA: 771, LINES: 1, POINTS: 0,
+    ARRAY_BUFFER: 34962, STATIC_DRAW: 35044, FLOAT: 5126, VERTEX_SHADER: 35633,
+    FRAGMENT_SHADER: 35632, COMPILE_STATUS: 35713
+  };
+  gl = new Proxy({}, {
+    get(_target, prop) {
+      if (prop in GL_CONSTANTS) return GL_CONSTANTS[prop];
+      if (prop === 'getShaderParameter') return () => true;
+      if (prop === 'getShaderInfoLog') return () => '';
+      return () => undefined;
+    },
+    set() { return true; }
+  });
+  if (!fxCtx) {
+    fxCtx = new Proxy({}, {
+      get(_target, prop) {
+        if (prop === 'createRadialGradient') return () => ({ addColorStop() {} });
+        return () => undefined;
+      },
+      set() { return true; }
+    });
+  }
+  fallbackImg.hidden = false;
 }
 
 const VS = `
@@ -2314,25 +3055,59 @@ function compileShader(type, src) {
   return s;
 }
 
-const prog = gl.createProgram();
-gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS));
-gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS));
-gl.linkProgram(prog);
-gl.useProgram(prog);
+// GPU resources live behind initGPU() so they can be rebuilt from scratch if
+// the browser drops the WebGL context (low memory on a phone does this).
+let prog = null;
+let loc = {};
+let U = {};
+let B = null;
+let currentScene = null;
+let contextLost = false;
 
-const loc = {};
-for (const n of ['aPos', 'aCol', 'aVec', 'aSF']) loc[n] = gl.getAttribLocation(prog, n);
-const U = {};
-for (const n of ['uR', 'uT', 'uF', 'uAsp', 'uPs', 'uAlpha', 'uBias', 'uHair', 'uCamW', 'uCamY', 'uBloom', 'uDir']) {
-  U[n] = gl.getUniformLocation(prog, n);
+function initGPU() {
+  prog = gl.createProgram();
+  gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS));
+  gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  loc = {};
+  for (const n of ['aPos', 'aCol', 'aVec', 'aSF']) loc[n] = gl.getAttribLocation(prog, n);
+  U = {};
+  for (const n of ['uR', 'uT', 'uF', 'uAsp', 'uPs', 'uAlpha', 'uBias', 'uHair', 'uCamW', 'uCamY', 'uBloom', 'uDir']) {
+    U[n] = gl.getUniformLocation(prog, n);
+  }
+
+  B = {
+    pts:  { b: gl.createBuffer(), n: 0 },
+    hair: { b: gl.createBuffer(), n: 0 },
+    fil:  { b: gl.createBuffer(), n: 0 },
+    conn: { b: gl.createBuffer(), n: 0 }
+  };
+  if (currentScene) {
+    uploadBuf(B.pts, currentScene.pts);
+    uploadBuf(B.hair, currentScene.hair);
+    uploadBuf(B.fil, currentScene.fil);
+    uploadBuf(B.conn, currentScene.conn);
+  }
 }
+initGPU();
 
-const B = {
-  pts:  { b: gl.createBuffer(), n: 0 },
-  hair: { b: gl.createBuffer(), n: 0 },
-  fil:  { b: gl.createBuffer(), n: 0 },
-  conn: { b: gl.createBuffer(), n: 0 }
-};
+if (WEBGL_OK) {
+  cv.addEventListener('webglcontextlost', event => {
+    event.preventDefault();
+    contextLost = true;
+    fallbackImg.hidden = false;
+    setStageStatus('Ο κήπος χρειάστηκε μια παύση…');
+  });
+  cv.addEventListener('webglcontextrestored', () => {
+    contextLost = false;
+    initGPU();
+    resize();
+    fallbackImg.hidden = true;
+    requestRender();
+  });
+}
 
 function uploadBuf(slot, arr) {
   gl.bindBuffer(gl.ARRAY_BUFFER, slot.b);
@@ -2356,7 +3131,9 @@ const motionToggleEl = document.getElementById('pause');
 const motionStatusEl = document.getElementById('motion-status');
 const gardenStatusEl = document.getElementById('garden-status');
 const stageStatusEl = document.getElementById('stage-status');
+const glowEl = document.getElementById('glow');
 const storyEl = document.getElementById('story');
+const topbarEl = document.getElementById('topbar');
 const chapters = Array.from(document.querySelectorAll('.chapter'));
 const ticks = Array.from(document.querySelectorAll('#ticks .tick'));
 const ticksEl = document.getElementById('ticks');
@@ -2373,8 +3150,31 @@ const openLetterEl = document.getElementById('open-letter');
 const badgeEl = document.getElementById('badge');
 const notePreviewEl = document.getElementById('note-preview');
 const flowerLoadingEl = document.getElementById('flower-loading');
+const captionEl = document.getElementById('flower-caption');
+const captionNameEl = document.getElementById('caption-name');
+const captionNoteEl = document.getElementById('caption-note');
+const secretTulipBtn = document.getElementById('secret-tulip');
+const saveFlowerBtn = document.getElementById('save-flower');
+const printLetterBtn = document.getElementById('print-letter');
+const soundToggleEl = document.getElementById('sound');
+const resumeGardenEl = document.getElementById('resume-garden');
+const introLedeEl = document.getElementById('intro-lede');
 
 let activeChapterIndex = 0;
+// The sheet's document offset and the top bar's bottom edge are measured only
+// when the layout can change, never per frame.
+let sheetDocTop = 0;
+let barBottom = 0;
+let stageMeasured = false;
+function measureStage() {
+  const active = chapters[activeChapterIndex];
+  const sheet = active && active.querySelector('.sheet');
+  if (sheet) {
+    sheetDocTop = sheet.getBoundingClientRect().top + storyEl.scrollTop;
+    stageMeasured = true;
+  }
+  barBottom = topbarEl.getBoundingClientRect().bottom;
+}
 let currentFlower = 'lily';
 let gardenReady = false;
 let entered = false;
@@ -2385,6 +3185,13 @@ let stageStatusTimer;
 
 const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const phoneQuality = matchMedia('(max-width: 48em), (pointer: coarse)').matches;
+// Older or weaker phones get a lower pixel-ratio cap so the garden stays smooth.
+const weakDevice = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+
+// A fingertip of feedback on phones that support it; silently ignored elsewhere.
+function buzz(ms) {
+  try { if (navigator.vibrate) navigator.vibrate(ms); } catch (error) { /* haptics are optional */ }
+}
 
 const bloom = {
   phase: 'waiting',
@@ -2400,7 +3207,10 @@ let workerUrl;
 let renderScheduled = false;
 let W = 1, H = 1, DPR = 1;
 let t = 0, last = performance.now();
-const frameInterval = phoneQuality ? 1000 / 32 : 1000 / 60;
+// Render at the display's own rate (the throttle below simply never skips a
+// frame on a 60 Hz screen): the point count is modest, and the loop already
+// stops completely whenever the garden is paused or hidden.
+const frameInterval = 1000 / 120;
 
 // ============================================================================
 // 12. SCENE WORKER
@@ -2487,10 +3297,11 @@ function createSceneWorker() {
     pendingScenes.delete(data.key);
     if (data.error) {
       console.error(`Flower generation failed for ${data.key}: ${data.detail}`);
-      pending.reject(new Error('The flower could not be prepared.'));
+      pending.reject(new Error('Το λουλούδι δεν μπόρεσε να ετοιμαστεί.'));
       return;
     }
     const scene = {
+      key: data.key,
       pts: new Float32Array(data.pts),
       hair: new Float32Array(data.hair),
       fil: new Float32Array(data.fil),
@@ -2504,7 +3315,7 @@ function createSceneWorker() {
       pending.reject(new Error('The flower worker stopped unexpectedly.'));
     }
     pendingScenes.clear();
-    showGardenError('The flowers could not open. Refresh the page to try again.');
+    showGardenError('Τα λουλούδια δεν μπόρεσαν να ανοίξουν. Ανανέωσε τη σελίδα για να δοκιμάσεις ξανά.');
   });
 }
 
@@ -2512,7 +3323,13 @@ function cacheScene(key, scene) {
   sceneCache.delete(key);
   sceneCache.set(key, scene);
   while (sceneCache.size > 2) {
-    sceneCache.delete(sceneCache.keys().next().value);
+    const evictedKey = sceneCache.keys().next().value;
+    const evicted = sceneCache.get(evictedKey);
+    sceneCache.delete(evictedKey);
+    // Release the geometry promptly instead of letting it linger for the GC.
+    if (evicted && evicted !== currentScene) {
+      evicted.pts = evicted.hair = evicted.fil = evicted.conn = null;
+    }
   }
 }
 
@@ -2552,7 +3369,7 @@ function requestRender() {
 
 function showGardenError(message) {
   if (!gardenReady) {
-    introStatusEl.textContent = 'The garden could not open.';
+    introStatusEl.textContent = 'Ο κήπος δεν μπόρεσε να ανοίξει.';
     introErrorEl.textContent = message;
     introErrorEl.hidden = false;
     enterGardenEl.hidden = true;
@@ -2580,11 +3397,17 @@ function applyFlowerGeometry(key, scene) {
   if (!meta || !scene) return;
   document.documentElement.style.setProperty('--flower-tint', FLOWER_TINTS[key] || FLOWER_TINTS.lily);
   currentFlower = key;
+  currentScene = scene;
   badgeEl.textContent = meta.label;
-  cv.setAttribute('aria-label', `${meta.label}, a point-line flower grown for Besa`);
-  notePreviewEl.textContent = key === 'bouquet'
-    ? 'All my flowers. All my love.'
-    : FLOWER_NOTES[key];
+  cv.setAttribute('aria-label', `${meta.label}, ένα λουλούδι φτιαγμένο με κουκκίδες για την Μπέσα`);
+  const note = key === 'bouquet' ? 'Επτά λουλούδια. Μία ιστορία.' : FLOWER_NOTES[key];
+  notePreviewEl.textContent = note;
+  captionNameEl.textContent = meta.label;
+  captionNoteEl.textContent = note;
+  captionEl.classList.remove('is-in');
+  void captionEl.offsetWidth;
+  captionEl.classList.add('is-in');
+  secretTulipBtn.textContent = key === 'tulip' ? 'Πίσω στο μπουκέτο' : 'Έχω κάτι ακόμα για σένα';
   flowerLoadingEl.hidden = true;
   document.getElementById('bloom-info').setAttribute('aria-busy', 'false');
 
@@ -2592,7 +3415,11 @@ function applyFlowerGeometry(key, scene) {
   uploadBuf(B.hair, scene.hair);
   uploadBuf(B.fil, scene.fil);
   uploadBuf(B.conn, scene.conn);
-  gardenStatusEl.textContent = key === 'bouquet' ? 'The bouquet is complete.' : `${meta.label} is blooming.`;
+  gardenStatusEl.textContent = key === 'bouquet'
+    ? 'Το μπουκέτο είναι έτοιμο.'
+    : key === 'tulip'
+      ? 'Η κρυφή τουλίπα άνθισε.'
+      : `${meta.label} ανθίζει.`;
   setStageStatus('');
   requestRender();
 }
@@ -2602,7 +3429,9 @@ function revealScene(key, scene) {
     bloom.progress = 1.0;
     bloom.phase = 'idle';
   } else {
-    bloom.progress = 0.0;
+    // Start part-open: the change reads as a gentle unfurl while scrolling,
+    // not a collapse to a bud and back.
+    bloom.progress = 0.25;
     bloom.phase = 'opening';
   }
   bloom.pendingKey = null;
@@ -2635,7 +3464,11 @@ function transitionToFlower(key, dir = 1.0) {
 
   flowerLoadingEl.hidden = false;
   document.getElementById('bloom-info').setAttribute('aria-busy', 'true');
-  setStageStatus(key === 'bouquet' ? 'Gathering the bouquet' : `Opening the ${FLOWER_META[key].label.toLowerCase()}`);
+  setStageStatus(key === 'bouquet'
+    ? 'Μαζεύει το μπουκέτο'
+    : key === 'tulip'
+      ? 'Έχω κάτι ακόμα για σένα'
+      : `Ανοίγει: ${FLOWER_META[key].label}`);
   requestScene(key).then(scene => {
     if (bloom.pendingKey !== key) return;
     revealScene(key, scene);
@@ -2646,7 +3479,7 @@ function transitionToFlower(key, dir = 1.0) {
       flowerLoadingEl.hidden = true;
       document.getElementById('bloom-info').setAttribute('aria-busy', 'false');
       setStageStatus('');
-      showGardenError('This flower could not open. Refresh the page to try again.');
+      showGardenError('Αυτό το λουλούδι δεν μπόρεσε να ανοίξει. Ανανέωσε τη σελίδα για να δοκιμάσεις ξανά.');
     }
   });
 }
@@ -2674,17 +3507,20 @@ function updateNav() {
   ticks.forEach((tick, index) => {
     tick.classList.toggle('is-current', index === activeChapterIndex);
     tick.classList.toggle('is-past', index < activeChapterIndex);
+    if (index === activeChapterIndex) tick.setAttribute('aria-current', 'true');
+    else tick.removeAttribute('aria-current');
   });
-  ticksEl.setAttribute('aria-valuenow', String(activeChapterIndex + 1));
-  ticksEl.setAttribute('aria-valuetext', `Chapter ${activeChapterIndex + 1} of ${chapters.length}`);
   prevButton.disabled = activeChapterIndex === 0;
   nextButton.disabled = activeChapterIndex === chapters.length - 1;
 }
 
 function showChapter(index) {
   const target = Math.max(0, Math.min(chapters.length - 1, index));
+  // Neighbouring chapters glide; long jumps land instantly instead of
+  // gliding past (and briefly activating) every chapter in between.
+  const far = Math.abs(target - activeChapterIndex) > 1;
   chapters[target].scrollIntoView({
-    behavior: prefersReducedMotion.matches ? 'auto' : 'smooth',
+    behavior: prefersReducedMotion.matches || far ? 'auto' : 'smooth',
     block: 'start'
   });
 }
@@ -2697,9 +3533,14 @@ function activateChapter(index) {
   chapters.forEach((item, i) => {
     item.classList.toggle('is-active', i === index);
     item.setAttribute('aria-hidden', String(i !== index));
+    item.inert = i !== index;
   });
   updateNav();
   updateDriftTarget();
+  measureStage();
+  rememberPlace({ chapter: index });
+  playChime([523.25], 0.07);
+  buzz(6);
   const flower = chapter.dataset.flower;
   if (flower && flower !== (bloom.pendingKey || currentFlower)) {
     transitionToFlower(flower, index >= previousIndex ? 1 : -1);
@@ -2714,45 +3555,287 @@ const chapterObserver = new IntersectionObserver(entries => {
 }, { root: storyEl, rootMargin: '-26% 0px -26% 0px', threshold: [0.15, 0.4, 0.7] });
 chapters.forEach(chapter => chapterObserver.observe(chapter));
 
-// The flower drifts upward as the story progresses, and sways with it.
+// The flower drifts upward as the story progresses, and sways with it. The
+// targets are refreshed here, but the smoothing itself happens per-frame in
+// the render loop, reading scrollTop directly — iOS Safari can throttle
+// scroll events, and waiting for them made the flower move in steps.
 let storyProgress = 0;
+let smoothProgress = 0;
 function updateDriftTarget() {
   if (prefersReducedMotion.matches) {
     storyProgress = 0;
     driftTarget = 0;
+    document.documentElement.style.removeProperty('--flower-scale');
     return;
   }
   const max = storyEl.scrollHeight - storyEl.clientHeight;
   const progress = max > 0 ? clamp(storyEl.scrollTop / max) : 0;
   storyProgress = progress;
-  driftTarget = -progress * 34;
+  driftTarget = -progress * 64;
 }
 
-// Scroll speed feeds the flower's lean; it springs back in the render loop.
+// Scroll speed feeds the flower's lean; it is measured per-frame below and
+// springs back to rest there.
 let scrollVel = 0;
 let lastScrollTop = 0;
-let lastScrollAt = performance.now();
 storyEl.addEventListener('scroll', () => {
-  const now = performance.now();
-  const top = storyEl.scrollTop;
-  const span = Math.max(16, now - lastScrollAt);
-  scrollVel += (((top - lastScrollTop) / span) * 1000 - scrollVel) * 0.5;
-  lastScrollTop = top;
-  lastScrollAt = now;
   updateDriftTarget();
   if (!paused) requestRender();
 }, { passive: true });
 
 prevButton.addEventListener('click', () => showChapter(activeChapterIndex - 1));
 nextButton.addEventListener('click', () => showChapter(activeChapterIndex + 1));
+ticks.forEach((tick, index) => {
+  tick.addEventListener('click', () => showChapter(index));
+});
+
+// Touching the flower makes it bloom again. A tap is told apart from a swipe
+// by distance and duration, so scrolling a chapter never triggers it. Each
+// chapter hides one loose petal: tap its flower to collect it (her puzzle).
+let tapStart = null;
+const collectedPetals = new Set();
+storyEl.addEventListener('pointerdown', event => {
+  if (!entered || event.isPrimary === false) return;
+  tapStart = { x: event.clientX, y: event.clientY, time: performance.now() };
+}, { passive: true });
+storyEl.addEventListener('pointercancel', () => { tapStart = null; }, { passive: true });
+storyEl.addEventListener('pointerup', event => {
+  if (!tapStart || event.isPrimary === false) return;
+  const start = tapStart;
+  tapStart = null;
+  if (!entered || introDialogEl.open || letterDialogEl.open) return;
+  if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 12) return;
+  if (performance.now() - start.time > 350) return;
+  if (event.target.closest('button, a, input, textarea, select')) return;
+  if (event.clientY > innerHeight * 0.62) return;
+  if (innerWidth >= 768 && event.clientX < innerWidth * 0.42) return;
+  if (prefersReducedMotion.matches) return;
+  if (paused) {
+    paused = false;
+    updateMotionControl();
+  }
+  bloom.progress = 0;
+  bloom.phase = 'opening';
+  spawnTapPetals(event.clientX, event.clientY);
+  buzz(10);
+  if (!collectedPetals.has(activeChapterIndex)) {
+    collectedPetals.add(activeChapterIndex);
+    if (collectedPetals.size === chapters.length) {
+      secretTulipBtn.hidden = false;
+      measureStage();
+      setStageStatus('Βρήκες και τα 7 πέταλα');
+      buzz(18);
+      playChime([523.25, 659.25, 830.61], 0.13);
+    } else {
+      setStageStatus(`Πέταλο ${collectedPetals.size} από 7`);
+      playChime([587.33], 0.09);
+    }
+    rememberPlace({ petals: Array.from(collectedPetals) });
+  }
+  requestRender();
+}, { passive: true });
+
+// ============================================================================
+// 14b. HER PLACE IN THE GARDEN — kept on her own device, never sent anywhere
+// ============================================================================
+const SAVE_KEY = 'besa-garden-v1';
+let savedPlace = null;
+try {
+  const raw = localStorage.getItem(SAVE_KEY);
+  const parsed = raw ? JSON.parse(raw) : null;
+  if (parsed && typeof parsed === 'object') savedPlace = parsed;
+} catch (error) { savedPlace = null; }
+
+function rememberPlace(patch) {
+  if (!savedPlace) savedPlace = {};
+  Object.assign(savedPlace, patch);
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(savedPlace)); } catch (error) { /* private mode */ }
+}
+
+// Sound is on for a first visit. If she turned it off, stay quiet.
+let wantsSound = !savedPlace || savedPlace.sound !== false;
+let resumeTo = 0;
+
+if (savedPlace) {
+  if (Array.isArray(savedPlace.petals)) {
+    savedPlace.petals.forEach(i => { if (Number.isInteger(i) && i >= 0 && i < chapters.length) collectedPetals.add(i); });
+  }
+  if (savedPlace.letter === true) secretTulipBtn.hidden = false;
+  const back = Number.isInteger(savedPlace.chapter) ? savedPlace.chapter : 0;
+  resumeTo = Math.max(0, Math.min(chapters.length - 1, back));
+  if (resumeTo > 0 || savedPlace.letter === true) {
+    resumeGardenEl.hidden = false;
+    introLedeEl.textContent = 'Ο κήπος σε περίμενε. Συνέχισε από εκεί που έμεινες, ή ξεκίνα πάλι από την αρχή.';
+  }
+}
+
+// ============================================================================
+// 14c. THE SOUND OF THE GARDEN — soft dusk wind, made in the browser
+// ============================================================================
+// Nothing plays before her first tap. The mute button is always visible, and
+// her choice is remembered.
+const AMBIENCE_LEVEL = 0.32;
+let audioCtx = null;
+let ambienceMaster = null;
+let soundOn = false;
+
+function buildAmbience() {
+  const ctx = audioCtx;
+  const master = ctx.createGain();
+  master.gain.value = 0.0001;
+  const soft = ctx.createDynamicsCompressor();
+  soft.threshold.value = -20;
+  soft.ratio.value = 3;
+  master.connect(soft).connect(ctx.destination);
+
+  // Wind: brown noise in a loop with a crossfaded seam, opened and closed by a
+  // very slow filter sweep so it breathes instead of hissing.
+  const rate = ctx.sampleRate;
+  const loopLen = Math.floor(rate * 4);
+  const fade = Math.floor(rate * 0.6);
+  const buf = ctx.createBuffer(1, loopLen, rate);
+  const d = buf.getChannelData(0);
+  let lp = 0;
+  for (let i = 0; i < loopLen + fade; i++) {
+    lp = (lp + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+    const v = lp * 3.1;
+    if (i < loopLen) d[i] = v;
+    else {
+      const t = (i - loopLen) / fade;
+      d[i - loopLen] = d[i - loopLen] * t + v * (1 - t);
+    }
+  }
+  const wind = ctx.createBufferSource();
+  wind.buffer = buf;
+  wind.loop = true;
+  const air = ctx.createBiquadFilter();
+  air.type = 'lowpass';
+  air.frequency.value = 520;
+  air.Q.value = 0.7;
+  const airGain = ctx.createGain();
+  airGain.gain.value = 0.5;
+  wind.connect(air).connect(airGain).connect(master);
+  const breathe = ctx.createOscillator();
+  breathe.frequency.value = 0.043;
+  const breatheDepth = ctx.createGain();
+  breatheDepth.gain.value = 240;
+  breathe.connect(breatheDepth).connect(air.frequency);
+  wind.start();
+  breathe.start();
+
+  // A low pad of four voices, each swelling at its own slow rate.
+  const pad = ctx.createGain();
+  pad.gain.value = 0.11;
+  const padFilter = ctx.createBiquadFilter();
+  padFilter.type = 'lowpass';
+  padFilter.frequency.value = 820;
+  pad.connect(padFilter).connect(master);
+  [110, 164.81, 220, 277.18].forEach((f, i) => {
+    const osc = ctx.createOscillator();
+    osc.type = i % 2 ? 'sine' : 'triangle';
+    osc.frequency.value = f;
+    osc.detune.value = (i - 1.5) * 5;
+    const voice = ctx.createGain();
+    voice.gain.value = i === 0 ? 0.34 : 0.15;
+    osc.connect(voice).connect(pad);
+    const swell = ctx.createOscillator();
+    swell.frequency.value = 0.029 + i * 0.016;
+    const swellDepth = ctx.createGain();
+    swellDepth.gain.value = 0.085;
+    swell.connect(swellDepth).connect(voice.gain);
+    osc.start();
+    swell.start();
+  });
+
+  return master;
+}
+
+function startAmbience() {
+  if (soundOn) return;
+  try {
+    if (!audioCtx) {
+      const AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtor) return;
+      audioCtx = new AudioCtor();
+      ambienceMaster = buildAmbience();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    ambienceMaster.gain.cancelScheduledValues(now);
+    ambienceMaster.gain.setValueAtTime(Math.max(0.0001, ambienceMaster.gain.value), now);
+    ambienceMaster.gain.linearRampToValueAtTime(AMBIENCE_LEVEL, now + 3.4);
+    soundOn = true;
+  } catch (error) {
+    soundOn = false;
+  }
+  updateSoundControl();
+}
+
+function stopAmbience() {
+  if (audioCtx && ambienceMaster) {
+    const now = audioCtx.currentTime;
+    ambienceMaster.gain.cancelScheduledValues(now);
+    ambienceMaster.gain.setValueAtTime(Math.max(0.0001, ambienceMaster.gain.value), now);
+    ambienceMaster.gain.linearRampToValueAtTime(0.0001, now + 0.8);
+  }
+  soundOn = false;
+  updateSoundControl();
+}
+
+function updateSoundControl() {
+  soundToggleEl.setAttribute('aria-pressed', String(soundOn));
+  soundToggleEl.setAttribute('aria-label', soundOn
+    ? 'Ο ήχος του κήπου είναι ανοιχτός. Πάτησε για σίγαση'
+    : 'Ο ήχος του κήπου είναι κλειστός. Πάτησε για ήχο');
+}
+
+// Small bells for the moments that matter. They pass through the same master
+// gain, so muting the garden mutes them too.
+function playChime(notes, level = 0.16) {
+  if (!soundOn || !audioCtx || !ambienceMaster) return;
+  const now = audioCtx.currentTime;
+  notes.forEach((f, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const at = now + i * 0.14;
+    osc.type = 'sine';
+    osc.frequency.value = f;
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(level, at + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + 1.3);
+    osc.connect(gain).connect(ambienceMaster);
+    osc.start(at);
+    osc.stop(at + 1.4);
+  });
+}
+
+soundToggleEl.addEventListener('click', () => {
+  if (soundOn) {
+    stopAmbience();
+    wantsSound = false;
+    rememberPlace({ sound: false });
+  } else {
+    wantsSound = true;
+    rememberPlace({ sound: true });
+    startAmbience();
+    playChime([659.25, 987.77], 0.1);
+  }
+});
+updateSoundControl();
+// Save the battery when she leaves the app.
+document.addEventListener('visibilitychange', () => {
+  if (!audioCtx) return;
+  if (document.hidden) audioCtx.suspend();
+  else if (soundOn) audioCtx.resume();
+});
 
 // ============================================================================
 // 15. INTRO CURTAIN & MOTION CONTROL
 // ============================================================================
 function updateMotionControl(announce = false) {
   motionToggleEl.setAttribute('aria-pressed', String(paused));
-  motionToggleEl.setAttribute('aria-label', paused ? 'Resume the flower animation' : 'Pause the flower animation');
-  if (announce) motionStatusEl.textContent = paused ? 'Flower animation paused' : 'Flower animation resumed';
+  motionToggleEl.setAttribute('aria-label', paused ? 'Συνέχιση της κίνησης του λουλουδιού' : 'Παύση της κίνησης του λουλουδιού');
+  if (announce) motionStatusEl.textContent = paused ? 'Η κίνηση του λουλουδιού σταμάτησε' : 'Η κίνηση του λουλουδιού ξεκίνησε ξανά';
   if (!paused) last = performance.now();
   requestRender();
 }
@@ -2762,12 +3845,14 @@ motionToggleEl.addEventListener('click', () => {
   updateMotionControl(true);
 });
 
-function enterGarden() {
+function enterGarden(startIndex = 0) {
   if (!gardenReady || !introDialogEl.open) return;
   entered = true;
   introDialogEl.classList.add('is-leaving');
   paused = prefersReducedMotion.matches;
   updateMotionControl();
+  // The tap that opens the garden is what allows sound to start.
+  if (wantsSound) startAmbience();
 
   const firstChapter = chapters[0];
   firstChapter.classList.remove('is-active');
@@ -2778,10 +3863,13 @@ function enterGarden() {
     bloom.progress = prefersReducedMotion.matches ? 1.0 : 0.0;
     requestRender();
     storyEl.focus({ preventScroll: true });
+    if (!prefersReducedMotion.matches) setStageStatus('Άγγιξε το λουλούδι');
+    if (startIndex > 0) showChapter(startIndex);
   }, prefersReducedMotion.matches ? 0 : 900);
 }
 
-enterGardenEl.addEventListener('click', enterGarden);
+enterGardenEl.addEventListener('click', () => enterGarden());
+resumeGardenEl.addEventListener('click', () => enterGarden(resumeTo));
 introRetryEl.addEventListener('click', () => location.reload());
 introDialogEl.addEventListener('cancel', event => {
   event.preventDefault();
@@ -2815,6 +3903,18 @@ function keepLetter() {
     paper.classList.remove('is-keeping');
     closeLetter();
     spawnHeartBurst(cx, cy);
+    // Keeping the letter earns the garden's one secret: a hidden tulip.
+    secretTulipBtn.hidden = false;
+    measureStage();
+    buzz(16);
+    playChime([523.25, 659.25, 783.99, 1046.5], 0.13);
+    // She has read it. Next time the cover offers her place back.
+    rememberPlace({ letter: true });
+    if (resumeTo === 0) {
+      resumeTo = activeChapterIndex;
+      resumeGardenEl.hidden = false;
+      introLedeEl.textContent = 'Ο κήπος σε περίμενε. Συνέχισε από εκεί που έμεινες, ή ξεκίνα πάλι από την αρχή.';
+    }
   };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     release();
@@ -2834,11 +3934,109 @@ letterDialogEl.addEventListener('close', () => {
   if (entered) openLetterEl.focus({ preventScroll: true });
 });
 
+secretTulipBtn.addEventListener('click', () => {
+  if (currentFlower === 'tulip') {
+    transitionToFlower('bouquet', -1);
+  } else {
+    transitionToFlower('tulip', 1);
+    buzz(12);
+  }
+});
+
+// "Λήψη εικόνας": a keepsake portrait of the bouquet, drawn from the live
+// stage in the same task so the (non-preserved) WebGL buffer is still valid.
+function saveFlowerSnapshot() {
+  if (saveFlowerBtn.disabled) return;
+  saveFlowerBtn.disabled = true;
+  const originalLabel = saveFlowerBtn.textContent;
+  saveFlowerBtn.textContent = 'Αποθηκεύεται…';
+  try {
+    const savedLast = last;
+    frameLoop(performance.now() + 1000);
+    last = savedLast;
+    try { if (WEBGL_OK && !contextLost) gl.finish(); } catch (error) { /* drawing is queued regardless */ }
+
+    const out = document.createElement('canvas');
+    out.width = 1080;
+    out.height = 1350;
+    const ctx = out.getContext('2d');
+
+    const sky = ctx.createLinearGradient(0, 0, 0, out.height);
+    sky.addColorStop(0, '#20131c');
+    sky.addColorStop(0.55, '#140d13');
+    sky.addColorStop(1, '#0a060b');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, out.width, out.height);
+
+    const tint = FLOWER_TINTS[currentFlower] || FLOWER_TINTS.lily;
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    const glow = ctx.createRadialGradient(out.width / 2, out.height * 0.34, 0, out.width / 2, out.height * 0.34, out.width * 0.78);
+    glow.addColorStop(0, tint);
+    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.restore();
+
+    const useFallback = (contextLost || !WEBGL_OK) && fallbackImg && !fallbackImg.hidden && fallbackImg.complete && fallbackImg.naturalWidth;
+    const src = useFallback ? fallbackImg : cv;
+    const sw = useFallback ? fallbackImg.naturalWidth : cv.width;
+    const sh = useFallback ? fallbackImg.naturalHeight : cv.height;
+    const cover = Math.max(out.width / sw, out.height / sh);
+    ctx.drawImage(src, (out.width - sw * cover) / 2, (out.height - sh * cover) / 2, sw * cover, sh * cover);
+    if (WEBGL_OK) ctx.drawImage(fx, 0, 0, out.width, out.height);
+
+    const shade = ctx.createLinearGradient(0, out.height * 0.68, 0, out.height);
+    shade.addColorStop(0, 'rgba(10, 6, 11, 0)');
+    shade.addColorStop(1, 'rgba(10, 6, 11, 0.62)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, out.height * 0.68, out.width, out.height * 0.32);
+
+    ctx.fillStyle = 'rgba(220, 174, 118, 0.8)';
+    ctx.fillRect(out.width / 2 - 52, out.height - 196, 104, 1.5);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fbf1e6';
+    ctx.font = '400 74px "GFS Didot", Georgia, serif';
+    ctx.fillText('Για την Μπέσα', out.width / 2, out.height - 118);
+    ctx.fillStyle = 'rgba(220, 174, 118, 0.92)';
+    ctx.font = '700 25px "Avenir Next", Avenir, "Segoe UI", sans-serif';
+    try { ctx.letterSpacing = '7px'; } catch (error) { /* older canvas */ }
+    ctx.fillText('ΕΝΑΣ ΚΗΠΟΣ ΣΤΟ ΣΟΥΡΟΥΠΟ', out.width / 2, out.height - 72);
+
+    out.toBlob(blob => {
+      saveFlowerBtn.disabled = false;
+      saveFlowerBtn.textContent = originalLabel;
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'gia-tin-mpesa.png';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+      buzz(14);
+    }, 'image/png');
+  } catch (error) {
+    console.error(error);
+    saveFlowerBtn.disabled = false;
+    saveFlowerBtn.textContent = originalLabel;
+  }
+}
+saveFlowerBtn.addEventListener('click', saveFlowerSnapshot);
+
+// "Αποθήκευσε το γράμμα": the print view holds the sheet alone on white paper,
+// so the browser's own "save as PDF" gives her the letter as a file.
+printLetterBtn.addEventListener('click', () => {
+  playChime([392], 0.08);
+  window.print();
+});
+
 // ============================================================================
 // 17. VIEWPORT, AMBIENT PARTICLES & RENDER LOOP
 // ============================================================================
 function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, phoneQuality ? 2 : 1.75);
+  DPR = Math.min(window.devicePixelRatio || 1, phoneQuality ? (weakDevice ? 1.5 : 2) : 1.75);
   W = innerWidth;
   H = innerHeight;
   cv.width = W * DPR;
@@ -2847,13 +4045,22 @@ function resize() {
   fx.height = H * DPR;
   fxCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
   gl.viewport(0, 0, cv.width, cv.height);
+  updateDriftTarget();
+  measureStage();
   requestRender();
 }
 addEventListener('resize', resize);
 resize();
+// The letter's height (and so the garden above it) changes once the display
+// face is ready; measure again then.
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureStage);
 
 let gardenTime = 0;
 let sway = 0;
+// Smoothed fit of the flower into the garden above the paper.
+let fitScale = 0.82;
+let fitLift = -H * 0.18;
+let phoneFit = false;
 
 const petalCount = phoneQuality ? 9 : 15;
 const petals = Array.from({ length: petalCount }, (_, i) => ({
@@ -2869,17 +4076,18 @@ const petals = Array.from({ length: petalCount }, (_, i) => ({
   warm: i % 3 !== 0
 }));
 
-const fireflies = Array.from({ length: phoneQuality ? 3 : 7 }, (_, i) => ({
+const fireflies = Array.from({ length: phoneQuality ? 6 : 12 }, (_, i) => ({
   x: (i * 0.61803398875 + 0.21) % 1,
   y: (i * 0.38196601125 + 0.31) % 1,
   phase: i * 1.71,
-  size: 1.1 + (i % 3) * 0.4
+  size: 1.3 + (i % 3) * 0.5
 }));
 
 // ============================================================================
 // KEPT-HEARTS BURST — released when "Keep it" closes the letter
 // ============================================================================
 const keptHearts = [];
+const tapPetals = [];
 let heartFlash = null;
 const HEART_COLORS = [
   [244, 148, 170], // rose
@@ -2965,6 +4173,27 @@ function spawnHeartBurst(cx, cy) {
     });
   }
   requestRender();
+}
+
+// A fingertip on the flower: a few petals shake loose and drift away.
+function spawnTapPetals(cx, cy) {
+  if (prefersReducedMotion.matches) return;
+  const count = phoneQuality ? 12 : 18;
+  for (let i = 0; i < count; i++) {
+    tapPetals.push({
+      x: cx + rnd(-16, 16),
+      y: cy + rnd(-12, 12),
+      vx: rnd(-85, 85),
+      vy: rnd(-190, -55),
+      size: rnd(4.5, 9.5),
+      rot: rnd(0, TAU),
+      spin: rnd(-2.2, 2.2),
+      phase: rnd(0, TAU),
+      age: 0,
+      life: rnd(1.15, 1.75),
+      warm: i % 3 !== 0
+    });
+  }
 }
 
 function drawPetal(ctx, size) {
@@ -3108,6 +4337,28 @@ function drawGardenEffects(dt) {
     }
     fxCtx.restore();
   }
+
+  // Petals shaken loose by a tap on the flower.
+  for (let i = tapPetals.length - 1; i >= 0; i--) {
+    const p = tapPetals[i];
+    p.age += dt;
+    if (p.age >= p.life) { tapPetals.splice(i, 1); continue; }
+    p.vy += 135 * dt;
+    p.vx *= Math.pow(0.5, dt);
+    p.x += p.vx * dt + Math.sin(p.age * 6 + p.phase) * 22 * dt;
+    p.y += p.vy * dt;
+    p.rot += p.spin * dt;
+    const alpha = Math.min(p.age / 0.1, 1, (p.life - p.age) / 0.45) * 0.9;
+    if (alpha <= 0) continue;
+    fxCtx.save();
+    fxCtx.translate(p.x, p.y);
+    fxCtx.rotate(p.rot);
+    fxCtx.globalCompositeOperation = 'lighter';
+    fxCtx.globalAlpha = alpha;
+    fxCtx.fillStyle = p.warm ? 'rgba(244, 197, 168, 0.95)' : 'rgba(238, 166, 178, 0.95)';
+    drawPetal(fxCtx, p.size);
+    fxCtx.restore();
+  }
 }
 
 function frameLoop(now) {
@@ -3120,26 +4371,79 @@ function frameLoop(now) {
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
   last = now;
 
+  if (contextLost) {
+    // The still garden photograph is showing; keep only the ambient petals
+    // alive until the context is restored and the GPU resources rebuilt.
+    drawGardenEffects(dt);
+    if (!paused || tapPetals.length > 0) requestRender();
+    return;
+  }
+
   if (!paused) {
     t += dt;
     if (bloom.phase === 'opening') {
-      bloom.progress = Math.min(1.0, bloom.progress + dt / 0.85);
+      bloom.progress = Math.min(1.0, bloom.progress + dt / 0.6);
       if (bloom.progress >= 1.0) bloom.phase = 'idle';
     }
   }
 
-  // Ease the flower toward its scroll position and let it sway.
-  drift += (driftTarget - drift) * 0.055;
+  // Follow the scroll continuously: measure velocity from frame to frame and
+  // ease every value with a frame-rate-independent damping factor, so the
+  // motion feels identical at 60 Hz and 120 Hz and never steps.
+  const still = prefersReducedMotion.matches;
+  const maxScroll = Math.max(1, storyEl.scrollHeight - storyEl.clientHeight);
+  storyProgress = still ? 0 : clamp(storyEl.scrollTop / maxScroll);
+  driftTarget = still ? 0 : -storyProgress * 64;
+  if (dt > 0) {
+    const instVel = (storyEl.scrollTop - lastScrollTop) / dt;
+    scrollVel += (instVel - scrollVel) * Math.min(1, dt * 10);
+  }
+  lastScrollTop = storyEl.scrollTop;
+  smoothProgress += (storyProgress - smoothProgress) * (1 - Math.exp(-dt * 5));
+  drift += (driftTarget - drift) * (1 - Math.exp(-dt * 6));
+  // The paper sheet always sits in front of the flower, so on a phone the
+  // bloom is fitted into the open garden above the active sheet: pushed up
+  // and scaled down until the whole flower clears the paper's edge, with only
+  // the base of its stem tucked behind it.
+  if (W < 768) {
+    const sheetTop = stageMeasured ? sheetDocTop - storyEl.scrollTop : H * 0.6;
+    const bandTop = barBottom + Math.max(30, H * 0.042);
+    const bandBottom = sheetTop + Math.min(46, H * 0.055);
+    // The flower's extent inside the canvas, taken from its own geometry.
+    const extent = flowerExtent();
+    const flowerTop = extent.valid ? extent.top : H * 0.30;
+    const flowerBottom = extent.valid ? extent.bottom : H * 0.83;
+    const originY = H * 0.46;
+    const targetScale = clamp(
+      (bandBottom - bandTop) / Math.max(1, flowerBottom - flowerTop),
+      0.34,
+      0.98
+    );
+    fitScale += (targetScale - fitScale) * (1 - Math.exp(-dt * 9));
+    // Anchor the top of the bloom just under the top bar; whatever hangs past
+    // the paper's edge is the base of the stem, and the paper hides it.
+    const targetLift = bandTop - (originY + (flowerTop - originY) * fitScale);
+    fitLift += (targetLift - fitLift) * (1 - Math.exp(-dt * 9));
+    document.documentElement.style.setProperty('--flower-scale', fitScale.toFixed(3));
+    document.documentElement.style.setProperty('--flower-lift', `${fitLift.toFixed(1)}px`);
+    document.documentElement.style.setProperty('--sheet-top', `${sheetTop.toFixed(0)}px`);
+  } else if (phoneFit) {
+    document.documentElement.style.removeProperty('--flower-scale');
+    document.documentElement.style.removeProperty('--flower-lift');
+  }
+  phoneFit = W < 768;
+  // The halo behind the flower breathes a little deeper as the story — and
+  // the scrolling itself — moves.
+  glowEl.style.opacity = (0.18 + smoothProgress * 0.1 + Math.min(0.07, Math.abs(scrollVel) / 14000)).toFixed(3);
+
   sway = Math.sin(t * 0.19) * 7 + drift * 0.18;
   cv.style.setProperty('--flower-drift', `${drift.toFixed(2)}px`);
   cv.style.setProperty('--flower-drift-x', `${sway.toFixed(2)}px`);
 
   // Scrolling tips the flower back like a gust of wind, and the story itself
   // slowly turns it to face you; both spring back to rest.
-  const still = prefersReducedMotion.matches;
-  scrollVel *= Math.pow(0.03, dt);
   const lean = still ? 0 : clamp(-scrollVel * 0.00026, -0.2, 0.2);
-  const turn = still ? 0 : storyProgress * 0.55;
+  const turn = still ? 0 : smoothProgress * 0.55;
   const ay = Math.sin(t * 0.23) * 0.075 + drift * 0.0016 + turn;
   const ax = Math.sin(t * 0.17 + 1.0) * 0.028 + lean;
   const cy = Math.cos(ay), sy = Math.sin(ay);
@@ -3202,7 +4506,7 @@ function frameLoop(now) {
   }
 
   drawGardenEffects(dt);
-  if (!paused || keptHearts.length > 0 || heartFlash) requestRender();
+  if (!paused || keptHearts.length > 0 || heartFlash || tapPetals.length > 0) requestRender();
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -3249,6 +4553,7 @@ prefersReducedMotion.addEventListener('change', event => {
 // ============================================================================
 // 20. BOOT
 // ============================================================================
+chapters.forEach((item, i) => { item.inert = i !== 0; });
 updateNav();
 updateDriftTarget();
 
@@ -3256,14 +4561,14 @@ try {
   createSceneWorker();
 } catch (error) {
   console.error(error);
-  showGardenError('The flowers could not open. Refresh the page to try again.');
+  showGardenError('Τα λουλούδια δεν μπόρεσαν να ανοίξουν. Ανανέωσε τη σελίδα για να δοκιμάσεις ξανά.');
 }
 
 requestScene('lily').then(scene => {
   gardenReady = true;
-  introStatusEl.textContent = 'Your first flower is ready.';
+  introStatusEl.textContent = 'Το πρώτο σου λουλούδι είναι έτοιμο.';
   enterGardenEl.disabled = false;
-  enterGardenEl.textContent = 'Step inside';
+  enterGardenEl.textContent = 'Ας αρχίσουμε';
   applyFlowerGeometry('lily', scene);
   bloom.phase = 'waiting';
   bloom.progress = 0;
@@ -3271,7 +4576,7 @@ requestScene('lily').then(scene => {
   requestRender();
 }).catch(error => {
   console.error(error);
-  showGardenError('The flowers could not open. Refresh the page to try again.');
+  showGardenError('Τα λουλούδια δεν μπόρεσαν να ανοίξουν. Ανανέωσε τη σελίδα για να δοκιμάσεις ξανά.');
 });
 
 requestRender();
