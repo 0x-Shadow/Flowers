@@ -891,6 +891,49 @@
   }
   .letter-keep svg { width: 14px; height: 14px; flex: 0 0 auto; }
   .letter-keep:hover { color: var(--ink); }
+  /* The last page of the letter: the door to the puzzle. */
+  .letter-more-wrap {
+    margin: 1.7rem auto 0.2rem;
+    padding-top: 1.35rem;
+    border-top: 1px solid rgba(161, 113, 60, 0.24);
+  }
+  .letter-more {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.2rem 0.8rem;
+    width: 100%;
+    min-height: 62px;
+    padding: 0.85rem 1.2rem;
+    border: 1px solid rgba(161, 113, 60, 0.55);
+    border-radius: 18px;
+    background: linear-gradient(174deg, #33202a 0%, #22131b 100%);
+    color: #f0d6ad;
+    font: 400 clamp(1.04rem, 4.4vw, 1.2rem)/1.2 var(--display);
+    letter-spacing: -0.01em;
+    text-align: left;
+    box-shadow: 0 16px 34px -22px rgba(43, 26, 32, 0.9), inset 0 1px 0 rgba(255, 236, 208, 0.12);
+    transition: transform 180ms ease, box-shadow 220ms ease, background 220ms ease;
+  }
+  .letter-more-kicker {
+    grid-column: 1 / -1;
+    color: rgba(240, 214, 173, 0.62);
+    font: 700 0.5rem/1 var(--ui);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+  .letter-more svg {
+    width: 18px;
+    height: 18px;
+    color: var(--gold);
+    transition: transform 220ms var(--ease-out);
+  }
+  .letter-more:hover {
+    background: linear-gradient(174deg, #3c2631 0%, #281621 100%);
+    box-shadow: 0 20px 40px -22px rgba(43, 26, 32, 0.95), inset 0 1px 0 rgba(255, 236, 208, 0.16);
+  }
+  .letter-more:hover svg { transform: translateX(3px); }
+  .letter-more:active { transform: translateY(1px); }
   .paper-save:active { transform: translateY(1px); }
   .paper-close {
     min-height: 48px;
@@ -1338,6 +1381,277 @@
     .paper { animation: none; }
   }
 
+  /* ---------- The last gift: her photo as a jigsaw ---------- */
+  #puzzle {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--cream);
+    overflow: hidden;
+  }
+  #puzzle::backdrop {
+    background: radial-gradient(120% 95% at 50% -8%, rgba(64, 33, 47, 0.94) 0%, rgba(13, 8, 13, 0.97) 60%, #060409 100%);
+    -webkit-backdrop-filter: blur(14px) saturate(1.1);
+    backdrop-filter: blur(14px) saturate(1.1);
+  }
+  .puzzle-shell {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 0.62rem;
+    height: 100%;
+    padding:
+      calc(var(--safe-top) + 1.1rem)
+      max(0.95rem, calc(var(--safe-right) + 0.95rem))
+      calc(var(--safe-bottom) + 0.9rem)
+      max(0.95rem, calc(var(--safe-left) + 0.95rem));
+  }
+  .puzzle-head {
+    position: relative;
+    padding-right: 3.3rem;
+    animation: puzzle-in 720ms var(--ease-out) both;
+  }
+  @keyframes puzzle-in {
+    from { opacity: 0; transform: translate3d(0, 16px, 0); }
+    to { opacity: 1; transform: none; }
+  }
+  .puzzle-kicker {
+    margin: 0 0 0.44rem;
+    color: var(--gold);
+    font: 700 0.55rem/1 var(--ui);
+    letter-spacing: 0.27em;
+    text-transform: uppercase;
+  }
+  .puzzle-head h2 {
+    margin: 0;
+    color: var(--cream);
+    font: 400 clamp(1.42rem, 5.2vw, 2rem)/1.08 var(--display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .puzzle-track {
+    position: relative;
+    height: 2px;
+    margin-top: 0.72rem;
+    border-radius: 2px;
+    background: rgba(251, 241, 230, 0.13);
+    overflow: hidden;
+  }
+  .puzzle-track span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--gold-deep), var(--gold));
+    transition: width 420ms var(--ease-out);
+  }
+  .puzzle-x {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid rgba(220, 174, 118, 0.32);
+    border-radius: 50%;
+    color: var(--cream-soft);
+    background: rgba(28, 16, 24, 0.55);
+    transition: background 200ms ease, color 200ms ease, transform 160ms ease;
+  }
+  .puzzle-x svg { width: 13px; height: 13px; }
+  .puzzle-x:hover { background: rgba(48, 28, 40, 0.8); color: var(--cream); }
+  .puzzle-x:active { transform: scale(0.94); }
+  .puzzle-note {
+    margin: 0;
+    color: var(--cream-faint);
+    font: 400 0.82rem/1.5 var(--display);
+    text-wrap: pretty;
+  }
+  #puzzle-board {
+    position: relative;
+    min-height: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    touch-action: none;
+    background:
+      radial-gradient(85% 65% at 50% 44%, rgba(96, 58, 76, 0.32), rgba(11, 6, 12, 0.92) 78%),
+      #0b0710;
+    box-shadow:
+      inset 0 0 0 1px rgba(220, 174, 118, 0.16),
+      inset 0 40px 70px -46px rgba(0, 0, 0, 0.95);
+    animation: puzzle-in 900ms var(--ease-out) 80ms both;
+  }
+  #puzzle-target {
+    position: absolute;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(220, 174, 118, 0.2);
+    transition:
+      box-shadow 700ms ease,
+      left 620ms var(--ease-out),
+      top 620ms var(--ease-out),
+      width 620ms var(--ease-out),
+      height 620ms var(--ease-out);
+  }
+  #puzzle-target img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0.13;
+    filter: grayscale(0.5) saturate(0.5) brightness(1.4);
+    transition: opacity 900ms ease, filter 900ms ease;
+  }
+  #puzzle-pieces { position: absolute; inset: 0; }
+  .pz-piece {
+    position: absolute;
+    top: 0;
+    left: 0;
+    cursor: grab;
+    touch-action: none;
+    filter: drop-shadow(0 7px 10px rgba(0, 0, 0, 0.5));
+    transition: filter 180ms ease;
+  }
+  .pz-piece canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .pz-piece.is-drag {
+    z-index: 9000 !important;
+    cursor: grabbing;
+    filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.62));
+    transition: none;
+  }
+  .pz-piece.is-snapping { transition: transform 200ms var(--ease-out); }
+  .pz-piece.is-locked {
+    pointer-events: none;
+    cursor: default;
+    filter: none;
+  }
+  #puzzle.is-solved #puzzle-target {
+    box-shadow:
+      inset 0 0 0 1px rgba(220, 174, 118, 0.5),
+      0 0 0 1px rgba(220, 174, 118, 0.35),
+      0 24px 70px -26px rgba(0, 0, 0, 0.9),
+      0 0 80px rgba(220, 174, 118, 0.24);
+  }
+  #puzzle.is-solved #puzzle-target img { opacity: 1; filter: none; }
+  #puzzle.is-solved .pz-piece { opacity: 0; transition: opacity 620ms ease; }
+  #puzzle-finish {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    gap: 0.5rem;
+    justify-items: center;
+    padding: 1.2rem 1.2rem calc(1rem + var(--safe-bottom));
+    text-align: center;
+    background: linear-gradient(180deg, rgba(9, 5, 10, 0) 0%, rgba(9, 5, 10, 0.82) 40%, rgba(7, 4, 9, 0.95) 100%);
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    pointer-events: none;
+    transition:
+      opacity 700ms ease 240ms,
+      transform 700ms var(--ease-out) 240ms,
+      top 620ms var(--ease-out);
+  }
+  #puzzle-finish[hidden] { display: none; }
+  #puzzle.is-solved #puzzle-finish {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  #puzzle-finish h3 {
+    margin: 0;
+    color: var(--cream);
+    font: 400 clamp(1.5rem, 6vw, 2.1rem)/1 var(--display);
+    letter-spacing: -0.02em;
+  }
+  #puzzle-finish p {
+    max-width: 34ch;
+    margin: 0;
+    color: var(--cream-soft);
+    font: 400 0.92rem/1.55 var(--display);
+    text-wrap: pretty;
+  }
+  .puzzle-again {
+    min-height: 48px;
+    margin-top: 0.35rem;
+    padding: 0 1.6rem;
+    border: 1px solid rgba(220, 174, 118, 0.55);
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(220, 174, 118, 0.94), rgba(161, 113, 60, 0.94));
+    color: #1c1016;
+    font: 700 0.6rem/1 var(--ui);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    box-shadow: 0 14px 30px -16px rgba(220, 174, 118, 0.8);
+    transition: transform 160ms ease, filter 200ms ease;
+  }
+  .puzzle-again:hover { filter: brightness(1.06); }
+  .puzzle-again:active { transform: translateY(1px); }
+  .puzzle-back {
+    min-height: 44px;
+    padding: 0 1rem;
+    color: var(--cream-faint);
+    font: 700 0.56rem/1 var(--ui);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-color: rgba(251, 241, 230, 0.3);
+  }
+  .puzzle-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    animation: puzzle-in 800ms var(--ease-out) 140ms both;
+  }
+  .puzzle-count {
+    margin: 0;
+    color: var(--cream-soft);
+    font: 700 0.56rem/1 var(--ui);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .puzzle-tools { display: flex; gap: 0.5rem; }
+  .puzzle-btn {
+    min-height: 44px;
+    padding: 0 1.05rem;
+    border: 1px solid rgba(220, 174, 118, 0.38);
+    border-radius: 999px;
+    color: var(--gold);
+    background: rgba(28, 16, 24, 0.62);
+    font: 700 0.56rem/1 var(--ui);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition: background 200ms ease, transform 160ms ease;
+  }
+  .puzzle-btn:hover { background: rgba(48, 28, 40, 0.85); }
+  .puzzle-btn:active { transform: translateY(1px); }
+  #puzzle.is-solved .puzzle-bar {
+    animation: none;
+    opacity: 0;
+    transition: opacity 500ms ease;
+    pointer-events: none;
+  }
+  @media (max-height: 43em) {
+    .puzzle-note { display: none; }
+    .puzzle-shell { grid-template-rows: auto minmax(0, 1fr) auto; gap: 0.5rem; }
+    .puzzle-head h2 { font-size: clamp(1.3rem, 4.9vw, 1.7rem); }
+  }
+
   /* "Save the letter": the sheet alone goes to the printer, or to a PDF. */
   @media print {
     @page { margin: 10mm; }
@@ -1377,7 +1691,7 @@
       padding: 0;
       overflow: visible;
     }
-    .paper-x, .paper-bar, .letter-keep { display: none !important; }
+    .paper-x, .paper-bar, .letter-keep, .letter-more-wrap { display: none !important; }
     .rise {
       opacity: 1 !important;
       transform: none !important;
@@ -1630,6 +1944,13 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 18.5h15"/></svg>
           Κράτησε το γράμμα σε PDF
         </button>
+        <div class="letter-more-wrap rise" style="--ld:1230ms">
+          <button id="letter-more" class="letter-more" type="button">
+            <span class="letter-more-kicker">Στο τέλος του γράμματος</span>
+            Υπάρχει κάτι πιο ξεχωριστό
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
         <svg class="colophon rise" style="--ld:1200ms" viewBox="0 0 100 100" aria-hidden="true">
           <path d="M50 89V57M50 74C39 62 28 62 21 68c8 11 18 13 29 6ZM50 81c11-12 22-12 29-6-8 11-18 13-29 6Z" />
           <path d="M50 18c-12 11-13 22 0 31 13-9 12-20 0-31ZM68 34c-16 0-23 8-20 23 15 3 23-4 20-23ZM67 58c-5-15-16-19-28-10 4 15 14 19 28 10ZM33 58c5-15 16-19 28-10-4 15-14 19-28 10ZM32 34c16 0 23 8 20 23-15 3-23-4-20-23Z" />
@@ -1641,6 +1962,38 @@
         <button class="paper-close" type="button" data-close-letter>Θα το κρατήσω</button>
       </div>
     </article>
+  </dialog>
+
+  <dialog id="puzzle" aria-labelledby="puzzle-title" aria-describedby="puzzle-note">
+    <div class="puzzle-shell">
+      <header class="puzzle-head">
+        <p class="puzzle-kicker">Ένα τελευταίο πράγμα</p>
+        <h2 id="puzzle-title">Είκοσι τέσσερα κομμάτια. Μία εικόνα.</h2>
+        <div class="puzzle-track" aria-hidden="true"><span id="puzzle-progress"></span></div>
+        <button class="puzzle-x" type="button" data-close-puzzle aria-label="Κλείσιμο του παζλ">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <p id="puzzle-note" class="puzzle-note">Σύρε κάθε κομμάτι πάνω στην εικόνα. Όταν πλησιάσει τη θέση του, κουμπώνει μόνο του.</p>
+      <div id="puzzle-board">
+        <div id="puzzle-target" aria-hidden="true"></div>
+        <div id="puzzle-pieces"></div>
+        <div id="puzzle-finish" hidden>
+          <p class="puzzle-kicker">Ολοκληρώθηκε</p>
+          <h3>Μπράβο, Μπέσα.</h3>
+          <p>Κομμάτι με κομμάτι, ολόκληρη η εικόνα. Όπως κι εμείς.</p>
+          <button id="puzzle-again" class="puzzle-again" type="button">Ξαναπαίξε</button>
+          <button id="puzzle-back" class="puzzle-back" type="button">Πίσω στον κήπο</button>
+        </div>
+      </div>
+      <footer class="puzzle-bar">
+        <p id="puzzle-count" class="puzzle-count" role="status" aria-live="polite">0 από 24 κομμάτια</p>
+        <div class="puzzle-tools">
+          <button id="puzzle-help" class="puzzle-btn" type="button">Βοήθεια</button>
+          <button id="puzzle-shuffle" class="puzzle-btn" type="button">Ανακάτεψε</button>
+        </div>
+      </footer>
+    </div>
   </dialog>
 
   <dialog id="intro" aria-labelledby="intro-title" aria-describedby="intro-lede">
@@ -3683,17 +4036,29 @@ let nextBarTime = 0;
 let barIndex = 0;
 let soundOn = false;
 
-// A slow piece of music in A minor, played on a soft music-box tone, with a
-// long reverb behind it and a breath of night air under it.
-const MUSIC_BEAT = 60 / 54;
+// The garden's theme. Put the audio file you want at assets/theme.mp3 and it
+// starts at THEME_FROM, so the music she hears is that song from that moment.
+// If the file is not there, the browser plays the quiet piece written below.
+const THEME_SRC = 'assets/theme.mp3';
+const THEME_FROM = 64;      // 1:04
+const THEME_LEVEL = 0.95;
+let themeEl = null;
+let themeNode = null;
+let themeGain = null;
+let themeMode = 'unknown';  // 'unknown' | 'file' | 'fallback'
+let themeWatch = 0;
+
+// The fallback: a slow fingerpicked A major (A, E, F#m, D), a soft music-box
+// tone, a long reverb, and a breath of night air under it.
+const MUSIC_BEAT = 60 / 82;
 const MUSIC_BARS = [
-  { bass: 110.0, notes: [220.0, 261.63, 329.63, 493.88] },   // Am9
-  { bass: 87.31, notes: [174.61, 220.0, 261.63, 329.63] },   // Fmaj7
-  { bass: 130.81, notes: [261.63, 329.63, 392.0, 493.88] },  // Cmaj7
-  { bass: 98.0, notes: [196.0, 246.94, 293.66, 329.63] }     // G6
+  { bass: 110.0, notes: [220.0, 277.18, 329.63, 440.0] },    // A
+  { bass: 82.41, notes: [164.81, 207.65, 246.94, 329.63] },  // E
+  { bass: 92.5, notes: [185.0, 220.0, 277.18, 369.99] },     // F#m
+  { bass: 73.42, notes: [146.83, 185.0, 220.0, 293.66] }     // D
 ];
-const MUSIC_STEPS = [0, 0.75, 1.5, 2.25, 3.0];
-const MUSIC_ORDER = [0, 1, 2, 3, 2];
+const MUSIC_STEPS = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5];
+const MUSIC_ORDER = [0, 1, 2, 3, 2, 1, 0, 2];
 
 function makeReverb(ctx, seconds = 3.4) {
   const rate = ctx.sampleRate;
@@ -3806,10 +4171,10 @@ function playNote(freq, at, level, decay) {
 
 function scheduleBar(at) {
   const bar = MUSIC_BARS[barIndex % MUSIC_BARS.length];
-  playNote(bar.bass, at, 0.14, 3.8);
+  playNote(bar.bass, at, 0.11, 3.8);
   MUSIC_ORDER.forEach((step, i) => {
-    const when = at + MUSIC_STEPS[i] * MUSIC_BEAT + (Math.random() - 0.5) * 0.045;
-    playNote(bar.notes[step], Math.max(at, when), 0.095 + Math.random() * 0.03, 1.9 + Math.random() * 0.6);
+    const when = at + MUSIC_STEPS[i] * MUSIC_BEAT + (Math.random() - 0.5) * 0.03;
+    playNote(bar.notes[step], Math.max(at, when), 0.06 + Math.random() * 0.022, 1.9 + Math.random() * 0.6);
   });
   // Now and then a high note floats over the chord.
   if (barIndex % 2 === 0) {
@@ -3828,6 +4193,112 @@ function pumpMusic() {
   }
 }
 
+// The theme file, if there is one. Her first tap is what lets it start.
+function prepareTheme() {
+  if (themeEl) return themeEl;
+  themeEl = new Audio();
+  themeEl.preload = 'auto';
+  themeEl.src = THEME_SRC;
+  themeEl.loop = false;
+  // When the song ends, it goes back to the same moment.
+  themeEl.addEventListener('ended', () => {
+    try {
+      themeEl.currentTime = THEME_FROM;
+      themeEl.play();
+    } catch (error) { /* the next tap starts it again */ }
+  });
+  return themeEl;
+}
+
+function playTheme() {
+  if (!audioCtx || !ambienceMaster) return;
+  const el = prepareTheme();
+  themeMode = 'file';
+  if (!themeNode) {
+    try {
+      themeNode = audioCtx.createMediaElementSource(el);
+      themeGain = audioCtx.createGain();
+      themeGain.gain.value = 0.0001;
+      themeNode.connect(themeGain).connect(ambienceMaster);
+    } catch (error) {
+      themeMode = 'fallback';
+      startFallback();
+      return;
+    }
+  }
+  let began = false;
+  // Smooth beginning: the song rises under the garden over four seconds.
+  const begin = () => {
+    if (began) return;
+    began = true;
+    const started = el.play();
+    if (started && started.catch) started.catch(() => { /* the next tap retries */ });
+    const now = audioCtx.currentTime;
+    themeGain.gain.cancelScheduledValues(now);
+    themeGain.gain.setValueAtTime(Math.max(0.0001, themeGain.gain.value), now);
+    themeGain.gain.linearRampToValueAtTime(THEME_LEVEL, now + 4);
+  };
+  // The first time, the song starts at 1:04. After a pause it goes on from
+  // where it stopped.
+  if (el.dataset.started) {
+    begin();
+    return;
+  }
+  el.dataset.started = '1';
+  const seek = () => {
+    try {
+      el.currentTime = THEME_FROM;
+    } catch (error) {
+      begin();
+      return;
+    }
+    el.addEventListener('seeked', begin, { once: true });
+    // If the browser never says "seeked", the music still starts.
+    window.setTimeout(begin, 700);
+  };
+  if (el.readyState >= 1) seek();
+  else el.addEventListener('loadedmetadata', seek, { once: true });
+}
+
+function startFallback() {
+  themeMode = 'fallback';
+  if (!audioCtx) return;
+  nextBarTime = audioCtx.currentTime + 1.6;
+  pumpMusic();
+  if (!musicTimer) musicTimer = window.setInterval(pumpMusic, 420);
+}
+
+// Wait a moment for the file, then choose: the song, or the written piece.
+function beginMusic() {
+  if (!audioCtx) return;
+  if (themeMode === 'file') { playTheme(); return; }
+  if (themeMode === 'fallback') { startFallback(); return; }
+
+  const el = prepareTheme();
+  if (el.error) { themeMode = 'fallback'; startFallback(); return; }
+  if (el.readyState >= 3) { playTheme(); return; }
+
+  let settled = false;
+  const decide = fileOk => {
+    if (settled) return;
+    settled = true;
+    window.clearTimeout(themeWatch);
+    el.removeEventListener('canplay', onReady);
+    el.removeEventListener('error', onFail);
+    if (fileOk) {
+      playTheme();
+    } else {
+      themeMode = 'fallback';
+      startFallback();
+    }
+  };
+  const onReady = () => decide(true);
+  const onFail = () => decide(false);
+  el.addEventListener('canplay', onReady);
+  el.addEventListener('error', onFail);
+  themeWatch = window.setTimeout(() => decide(false), 2600);
+}
+
 function startAmbience() {
   if (soundOn) return;
   try {
@@ -3843,11 +4314,7 @@ function startAmbience() {
     ambienceMaster.gain.setValueAtTime(Math.max(0.0001, ambienceMaster.gain.value), now);
     ambienceMaster.gain.linearRampToValueAtTime(AMBIENCE_LEVEL, now + 3.2);
     soundOn = true;
-    // The music starts from the top of the progression, a little after the
-    // swell, so the first chord arrives with the garden.
-    nextBarTime = now + 1.6;
-    pumpMusic();
-    if (!musicTimer) musicTimer = window.setInterval(pumpMusic, 420);
+    beginMusic();
   } catch (error) {
     soundOn = false;
   }
@@ -3866,6 +4333,7 @@ function stopAmbience() {
     window.clearInterval(musicTimer);
     musicTimer = null;
   }
+  if (themeEl && themeMode === 'file') themeEl.pause();
   updateSoundControl();
 }
 
@@ -3900,8 +4368,16 @@ updateSoundControl();
 // Save the battery when she leaves the app.
 document.addEventListener('visibilitychange', () => {
   if (!audioCtx) return;
-  if (document.hidden) audioCtx.suspend();
-  else if (soundOn) audioCtx.resume();
+  if (document.hidden) {
+    audioCtx.suspend();
+    if (themeEl) themeEl.pause();
+  } else {
+    if (soundOn) audioCtx.resume();
+    if (soundOn && themeMode === 'file' && themeEl) {
+      const again = themeEl.play();
+      if (again && again.catch) again.catch(() => { /* the next tap retries */ });
+    }
+  }
 });
 
 // ============================================================================
@@ -4683,10 +5159,482 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ============================================================================
+// 18c. THE LAST GIFT — her picture, cut into a jigsaw
+// ============================================================================
+// Her photo: put any picture at assets/puzzle.jpg, in any size and shape.
+// Until it is there, the garden's own picture is used, so the puzzle opens.
+const PUZZLE_COLS = 6;
+const PUZZLE_ROWS = 4;
+const PUZZLE_TOTAL = PUZZLE_COLS * PUZZLE_ROWS;
+const PUZZLE_PHOTO = 'assets/puzzle.jpg';
+const PUZZLE_SPARE = 'assets/og-cover.jpg';
+
+const puzzleDialogEl = document.getElementById('puzzle');
+const puzzleBoardEl = document.getElementById('puzzle-board');
+const puzzleTargetEl = document.getElementById('puzzle-target');
+const puzzlePiecesEl = document.getElementById('puzzle-pieces');
+const puzzleFinishEl = document.getElementById('puzzle-finish');
+const puzzleCountEl = document.getElementById('puzzle-count');
+const puzzleProgressEl = document.getElementById('puzzle-progress');
+const letterMoreEl = document.getElementById('letter-more');
+
+const jigsaw = {
+  photo: null,
+  photoEl: null,
+  aspect: 1.5,
+  dpr: 1,
+  boardW: 0,
+  boardH: 0,
+  targetX: 0,
+  targetY: 0,
+  targetW: 0,
+  targetH: 0,
+  cellW: 0,
+  cellH: 0,
+  tab: 0,
+  clipPad: 0,
+  fit: null,
+  right: [],
+  down: [],
+  pieces: [],
+  placed: 0,
+  solved: false,
+  z: 0,
+  drag: null
+};
+
+function loadPuzzlePhoto() {
+  if (jigsaw.photo) return Promise.resolve(jigsaw.photo);
+  const tryLoad = src => new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+  return tryLoad(PUZZLE_PHOTO)
+    .then(img => img || tryLoad(PUZZLE_SPARE))
+    .then(img => {
+      if (!img) throw new Error('No picture for the puzzle');
+      jigsaw.photo = img;
+      jigsaw.aspect = img.naturalWidth / img.naturalHeight || 1.5;
+      if (!jigsaw.photoEl) {
+        jigsaw.photoEl = document.createElement('img');
+        jigsaw.photoEl.alt = '';
+        puzzleTargetEl.appendChild(jigsaw.photoEl);
+      }
+      jigsaw.photoEl.src = img.src;
+      return img;
+    });
+}
+
+// Each inner edge is a tab (+1) or a blank (-1). Neighbours share the same
+// edge, so the pieces always fit each other.
+function rollEdges() {
+  jigsaw.right = [];
+  jigsaw.down = [];
+  for (let r = 0; r < PUZZLE_ROWS; r++) {
+    jigsaw.right[r] = [];
+    jigsaw.down[r] = [];
+    for (let c = 0; c < PUZZLE_COLS; c++) {
+      jigsaw.right[r][c] = c < PUZZLE_COLS - 1 ? (Math.random() < 0.5 ? 1 : -1) : 0;
+      jigsaw.down[r][c] = r < PUZZLE_ROWS - 1 ? (Math.random() < 0.5 ? 1 : -1) : 0;
+    }
+  }
+}
+
+// One edge of a piece: the classic knob, drawn with four curves.
+function traceEdge(path, x0, y0, x1, y1, side) {
+  if (!side) {
+    path.lineTo(x1, y1);
+    return;
+  }
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  // The outline runs clockwise, so this normal points out of the piece.
+  const nx = uy;
+  const ny = -ux;
+  const amp = jigsaw.tab * side;
+  const px = (t, o) => x0 + ux * len * t + nx * amp * o;
+  const py = (t, o) => y0 + uy * len * t + ny * amp * o;
+  const to = (t, o) => path.lineTo(px(t, o), py(t, o));
+  const curve = (a, b, c, d, e, f) => path.bezierCurveTo(px(a, b), py(a, b), px(c, d), py(c, d), px(e, f), py(e, f));
+  to(0.38, 0);
+  curve(0.38, 0.14, 0.35, 0.3, 0.41, 0.5);
+  curve(0.46, 0.66, 0.46, 0.95, 0.5, 0.95);
+  curve(0.54, 0.95, 0.54, 0.66, 0.59, 0.5);
+  curve(0.65, 0.3, 0.62, 0.14, 0.62, 0);
+  path.lineTo(x1, y1);
+}
+
+function piecePath(r, c) {
+  const cw = jigsaw.cellW;
+  const ch = jigsaw.cellH;
+  const right = jigsaw.right[r][c];
+  const down = jigsaw.down[r][c];
+  const left = c > 0 ? -jigsaw.right[r][c - 1] : 0;
+  const top = r > 0 ? -jigsaw.down[r - 1][c] : 0;
+  const path = new Path2D();
+  path.moveTo(0, 0);
+  traceEdge(path, 0, 0, cw, 0, top);
+  traceEdge(path, cw, 0, cw, ch, right);
+  traceEdge(path, cw, ch, 0, ch, down);
+  traceEdge(path, 0, ch, 0, 0, left);
+  path.closePath();
+  return path;
+}
+
+function paintPiece(canvas, r, c, path) {
+  const dpr = jigsaw.dpr;
+  const cw = jigsaw.cellW;
+  const ch = jigsaw.cellH;
+  const pad = jigsaw.clipPad;
+  const w = cw + pad * 2;
+  const h = ch + pad * 2;
+  canvas.width = Math.max(1, Math.round(w * dpr));
+  canvas.height = Math.max(1, Math.round(h * dpr));
+  canvas.style.width = w.toFixed(2) + 'px';
+  canvas.style.height = h.toFixed(2) + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.translate(pad, pad);
+  ctx.clip(path);
+  ctx.drawImage(
+    jigsaw.fit,
+    (c * cw - pad) * dpr, (r * ch - pad) * dpr, w * dpr, h * dpr,
+    -pad, -pad, w, h
+  );
+  ctx.restore();
+  // The cut: a soft dark edge inside, a thin light on the top left.
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.translate(pad, pad);
+  ctx.clip(path);
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.4)';
+  ctx.lineWidth = 3;
+  ctx.stroke(path);
+  ctx.strokeStyle = 'rgba(255, 246, 232, 0.5)';
+  ctx.lineWidth = 1;
+  ctx.translate(0.5, 0.7);
+  ctx.stroke(path);
+  ctx.restore();
+}
+
+// Fit the picture into the board, with room around it for the loose pieces.
+function layoutPuzzle() {
+  const rect = puzzleBoardEl.getBoundingClientRect();
+  if (rect.width < 60 || rect.height < 60 || !jigsaw.photo) return false;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const aspect = jigsaw.aspect || 1.5;
+  // When the picture is finished, the room at the bottom is for the last words.
+  const reserve = jigsaw.solved ? Math.min(rect.height * 0.42, 300) : 0;
+  const maxW = rect.width - 16;
+  const maxH = rect.height - 16 - reserve;
+  let tw = Math.min(maxW * 0.92, maxH * 0.86 * aspect);
+  let th = tw / aspect;
+  if (th > maxH * 0.92) {
+    th = maxH * 0.92;
+    tw = th * aspect;
+  }
+  jigsaw.dpr = dpr;
+  jigsaw.boardW = rect.width;
+  jigsaw.boardH = rect.height;
+  jigsaw.targetW = tw;
+  jigsaw.targetH = th;
+  jigsaw.targetX = (rect.width - tw) / 2;
+  jigsaw.targetY = Math.max(10, (rect.height - reserve - th) / 2);
+  jigsaw.cellW = tw / PUZZLE_COLS;
+  jigsaw.cellH = th / PUZZLE_ROWS;
+  jigsaw.tab = Math.min(jigsaw.cellW, jigsaw.cellH) * 0.24;
+  jigsaw.clipPad = Math.ceil(jigsaw.tab * 1.05) + 1;
+
+  puzzleTargetEl.style.left = jigsaw.targetX.toFixed(2) + 'px';
+  puzzleTargetEl.style.top = jigsaw.targetY.toFixed(2) + 'px';
+  puzzleTargetEl.style.width = tw.toFixed(2) + 'px';
+  puzzleTargetEl.style.height = th.toFixed(2) + 'px';
+
+  // The finishing card sits right under the picture, so the picture stays whole.
+  const cardTop = jigsaw.targetY + th + 14;
+  puzzleFinishEl.style.bottom = 'auto';
+  puzzleFinishEl.style.top = Math.min(cardTop, Math.max(0, rect.height - 262)).toFixed(2) + 'px';
+
+  const fit = document.createElement('canvas');
+  fit.width = Math.max(1, Math.round(tw * dpr));
+  fit.height = Math.max(1, Math.round(th * dpr));
+  const ctx = fit.getContext('2d');
+  try { ctx.imageSmoothingQuality = 'high'; } catch (error) { /* older canvas */ }
+  ctx.drawImage(jigsaw.photo, 0, 0, fit.width, fit.height);
+  jigsaw.fit = fit;
+  return true;
+}
+
+function setPiece(el, x, y) {
+  el.dataset.x = x.toFixed(2);
+  el.dataset.y = y.toFixed(2);
+  el.style.transform = 'translate3d(' + x.toFixed(2) + 'px, ' + y.toFixed(2) + 'px, 0)';
+}
+
+function pieceHome(el) {
+  const pad = jigsaw.clipPad;
+  return {
+    x: jigsaw.targetX + Number(el.dataset.col) * jigsaw.cellW - pad,
+    y: jigsaw.targetY + Number(el.dataset.row) * jigsaw.cellH - pad
+  };
+}
+
+function buildPieces() {
+  rollEdges();
+  puzzlePiecesEl.textContent = '';
+  jigsaw.pieces = [];
+  jigsaw.placed = 0;
+  jigsaw.z = 0;
+  jigsaw.drag = null;
+  for (let r = 0; r < PUZZLE_ROWS; r++) {
+    for (let c = 0; c < PUZZLE_COLS; c++) {
+      const el = document.createElement('div');
+      el.className = 'pz-piece';
+      el.dataset.row = String(r);
+      el.dataset.col = String(c);
+      el.setAttribute('aria-hidden', 'true');
+      const canvas = document.createElement('canvas');
+      paintPiece(canvas, r, c, piecePath(r, c));
+      el.appendChild(canvas);
+      el.style.width = canvas.style.width;
+      el.style.height = canvas.style.height;
+      setPiece(el, 0, 0);
+      el.addEventListener('pointerdown', onPieceDown);
+      el.addEventListener('pointermove', onPieceMove);
+      el.addEventListener('pointerup', onPieceUp);
+      el.addEventListener('pointercancel', onPieceUp);
+      puzzlePiecesEl.appendChild(el);
+      jigsaw.pieces.push(el);
+    }
+  }
+  scatterPieces();
+  updatePuzzleProgress();
+}
+
+// Loose pieces go on the dark velvet, away from the picture when it can be done.
+function scatterPieces() {
+  const pad = jigsaw.clipPad;
+  const pw = jigsaw.cellW + pad * 2;
+  const ph = jigsaw.cellH + pad * 2;
+  const spanX = Math.max(2, jigsaw.boardW - pw - 2);
+  const spanY = Math.max(2, jigsaw.boardH - ph - 2);
+  const target = { x: jigsaw.targetX, y: jigsaw.targetY, w: jigsaw.targetW, h: jigsaw.targetH };
+  const taken = [];
+  const loose = jigsaw.pieces.filter(el => !el.classList.contains('is-locked'));
+  const order = loose.slice().sort(() => Math.random() - 0.5);
+  order.forEach(el => {
+    let best = { x: 2, y: 2 };
+    let bestScore = Infinity;
+    for (let i = 0; i < 48; i++) {
+      const x = 2 + Math.random() * spanX;
+      const y = 2 + Math.random() * spanY;
+      const ox = Math.max(0, Math.min(x + pw, target.x + target.w) - Math.max(x, target.x));
+      const oy = Math.max(0, Math.min(y + ph, target.y + target.h) - Math.max(y, target.y));
+      let score = (ox * oy) / (pw * ph) * 5;
+      taken.forEach(s => {
+        const sx = Math.max(0, Math.min(x + pw, s.x + pw) - Math.max(x, s.x));
+        const sy = Math.max(0, Math.min(y + ph, s.y + ph) - Math.max(y, s.y));
+        score += (sx * sy) / (pw * ph) * 2;
+      });
+      score += Math.random() * 0.55;
+      if (score < bestScore) {
+        bestScore = score;
+        best = { x, y };
+      }
+    }
+    taken.push(best);
+    setPiece(el, best.x, best.y);
+    el.style.zIndex = String(300 + Math.round(Math.random() * 60));
+  });
+}
+
+function updatePuzzleProgress() {
+  const done = jigsaw.placed;
+  puzzleCountEl.textContent = done >= PUZZLE_TOTAL ? 'Έτοιμο' : done + ' από ' + PUZZLE_TOTAL + ' κομμάτια';
+  puzzleProgressEl.style.width = ((done / PUZZLE_TOTAL) * 100).toFixed(1) + '%';
+  rememberPlace({ puzzlePieces: done });
+}
+
+function lockPiece(el, quiet) {
+  if (el.classList.contains('is-locked')) return;
+  const home = pieceHome(el);
+  el.classList.add('is-locked', 'is-snapping');
+  el.style.zIndex = String(1000 + jigsaw.placed);
+  setPiece(el, home.x, home.y);
+  window.setTimeout(() => el.classList.remove('is-snapping'), 260);
+  jigsaw.placed++;
+  updatePuzzleProgress();
+  if (!quiet) {
+    const ladder = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+    const note = ladder[jigsaw.placed % ladder.length] * (jigsaw.placed > 12 ? 2 : 1);
+    playChime([note], 0.07);
+    buzz(8);
+  }
+  if (jigsaw.placed >= PUZZLE_TOTAL) finishPuzzle();
+}
+
+function onPieceDown(event) {
+  const el = event.currentTarget;
+  if (jigsaw.solved || jigsaw.drag || el.classList.contains('is-locked')) return;
+  event.preventDefault();
+  const rect = puzzleBoardEl.getBoundingClientRect();
+  jigsaw.drag = {
+    el,
+    id: event.pointerId,
+    grabX: event.clientX - rect.left - parseFloat(el.dataset.x),
+    grabY: event.clientY - rect.top - parseFloat(el.dataset.y)
+  };
+  el.classList.remove('is-snapping');
+  el.classList.add('is-drag');
+  el.style.zIndex = '9000';
+  try { el.setPointerCapture(event.pointerId); } catch (error) { /* a mouse drag still works */ }
+}
+
+function onPieceMove(event) {
+  const drag = jigsaw.drag;
+  if (!drag || drag.el !== event.currentTarget || drag.id !== event.pointerId) return;
+  const rect = puzzleBoardEl.getBoundingClientRect();
+  setPiece(drag.el, event.clientX - rect.left - drag.grabX, event.clientY - rect.top - drag.grabY);
+}
+
+function onPieceUp(event) {
+  const drag = jigsaw.drag;
+  if (!drag || drag.el !== event.currentTarget) return;
+  jigsaw.drag = null;
+  const el = drag.el;
+  el.classList.remove('is-drag');
+  const home = pieceHome(el);
+  const dx = parseFloat(el.dataset.x) - home.x;
+  const dy = parseFloat(el.dataset.y) - home.y;
+  const reach = Math.max(18, Math.min(jigsaw.cellW, jigsaw.cellH) * 0.36);
+  if (Math.hypot(dx, dy) <= reach) lockPiece(el);
+  else el.style.zIndex = String(320 + Math.round(Math.random() * 40));
+}
+
+function finishPuzzle() {
+  if (jigsaw.solved) return;
+  jigsaw.solved = true;
+  rememberPlace({ puzzle: true });
+  puzzleFinishEl.hidden = false;
+  puzzleDialogEl.classList.add('is-solved');
+  window.setTimeout(() => {
+    // The picture steps up and the card settles under it.
+    layoutPuzzle();
+    const rect = puzzleBoardEl.getBoundingClientRect();
+    spawnHeartBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.42);
+    playChime([523.25, 659.25, 783.99, 1046.5, 1318.51], 0.11);
+    buzz(18);
+  }, 560);
+}
+
+function showSolved(quiet) {
+  jigsaw.solved = true;
+  jigsaw.pieces.forEach(el => {
+    const home = pieceHome(el);
+    el.classList.add('is-locked');
+    el.style.zIndex = String(1000 + jigsaw.placed++);
+    setPiece(el, home.x, home.y);
+  });
+  puzzleFinishEl.hidden = false;
+  puzzleDialogEl.classList.add('is-solved');
+  puzzleCountEl.textContent = 'Έτοιμο';
+  puzzleProgressEl.style.width = '100%';
+  if (!quiet) playChime([523.25, 659.25, 783.99, 1046.5], 0.09);
+}
+
+function openPuzzle() {
+  loadPuzzlePhoto()
+    .then(() => {
+      if (!puzzleDialogEl.open) puzzleDialogEl.showModal();
+      if (jigsaw.pieces.length) { puzzleDialogEl.focus({ preventScroll: true }); return; }
+      window.requestAnimationFrame(() => {
+        if (savedPlace && savedPlace.puzzle === true) jigsaw.solved = true;
+        if (!layoutPuzzle()) return;
+        buildPieces();
+        if (jigsaw.solved) showSolved(true);
+        else puzzleDialogEl.focus({ preventScroll: true });
+      });
+    })
+    .catch(() => { /* no picture: the letter stays as it is */ });
+}
+
+function replayPuzzle() {
+  jigsaw.solved = false;
+  puzzleDialogEl.classList.remove('is-solved');
+  puzzleFinishEl.hidden = true;
+  rememberPlace({ puzzle: false });
+  if (!layoutPuzzle()) return;
+  buildPieces();
+}
+
+function shufflePuzzle() {
+  if (jigsaw.solved) return;
+  const loose = jigsaw.pieces.filter(el => !el.classList.contains('is-locked'));
+  loose.forEach(el => el.classList.add('is-snapping'));
+  scatterPieces();
+  window.setTimeout(() => loose.forEach(el => el.classList.remove('is-snapping')), 260);
+  buzz(6);
+}
+
+function hintPiece() {
+  if (jigsaw.solved) return;
+  const loose = jigsaw.pieces.filter(el => !el.classList.contains('is-locked'));
+  if (!loose.length) return;
+  lockPiece(loose[Math.floor(Math.random() * loose.length)]);
+}
+
+if (letterMoreEl) {
+  letterMoreEl.addEventListener('click', () => {
+    closeLetter();
+    window.setTimeout(openPuzzle, 260);
+  });
+}
+if (puzzleDialogEl) {
+  const againEl = document.getElementById('puzzle-again');
+  const backEl = document.getElementById('puzzle-back');
+  const helpEl = document.getElementById('puzzle-help');
+  const shuffleEl = document.getElementById('puzzle-shuffle');
+  puzzleDialogEl.querySelectorAll('[data-close-puzzle]').forEach(btn => {
+    btn.addEventListener('click', () => puzzleDialogEl.close());
+  });
+  if (backEl) backEl.addEventListener('click', () => puzzleDialogEl.close());
+  if (againEl) againEl.addEventListener('click', replayPuzzle);
+  if (helpEl) helpEl.addEventListener('click', hintPiece);
+  if (shuffleEl) shuffleEl.addEventListener('click', shufflePuzzle);
+  puzzleDialogEl.addEventListener('click', event => {
+    if (event.target === puzzleDialogEl) puzzleDialogEl.close();
+  });
+  puzzleDialogEl.addEventListener('close', () => {
+    if (jigsaw.drag) jigsaw.drag = null;
+    if (entered) openLetterEl.focus({ preventScroll: true });
+  });
+}
+
+// A turned phone or a resized window: cut the picture again at the new size.
+let puzzleResizeTimer = 0;
+addEventListener('resize', () => {
+  if (!puzzleDialogEl || !puzzleDialogEl.open || !jigsaw.pieces.length) return;
+  window.clearTimeout(puzzleResizeTimer);
+  puzzleResizeTimer = window.setTimeout(() => {
+    if (!puzzleDialogEl.open) return;
+    const wasSolved = jigsaw.solved;
+    if (!layoutPuzzle()) return;
+    buildPieces();
+    if (wasSolved) showSolved(true);
+  }, 240);
+});
+
+// ============================================================================
 // 19. KEYBOARD
 // ============================================================================
 addEventListener('keydown', event => {
-  if (introDialogEl.open || letterDialogEl.open) return;
+  if (introDialogEl.open || letterDialogEl.open || (puzzleDialogEl && puzzleDialogEl.open)) return;
   if ((event.key === ' ' || event.code === 'Space') && !(event.target instanceof HTMLButtonElement)) {
     paused = !paused;
     updateMotionControl(true);

@@ -33,3 +33,19 @@ Even if you have **never written a single line of code in your life**, you can r
 * **Freeze / unfreeze the wind:** Press **`Spacebar`**.
 
 # Flowers
+
+---
+
+## 💌 The garden for Μπέσα (`besa-garden.html`)
+
+Two files are yours to add:
+
+* **Her photo:** save it as `assets/puzzle.jpg`. Any size and any shape work.
+  The last puzzle of the story uses it. If the file is missing, the garden's own
+  picture is used, so the page always works.
+* **The song:** save it as `assets/theme.mp3`. The music starts at **1:04** and
+  fades in over four seconds. If the file is missing, a quiet piano piece plays
+  instead.
+
+The page needs a normal web address (for example GitHub Pages) for the song,
+because the browser must be able to jump inside the audio file.
