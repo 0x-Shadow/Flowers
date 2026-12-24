@@ -1314,6 +1314,7 @@
     background: radial-gradient(120% 95% at 50% -8%, rgba(64, 33, 47, 0.94) 0%, rgba(13, 8, 13, 0.97) 60%, #060409 100%);
   }
   .puzzle-shell {
+    position: relative;
     display: grid;
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     gap: 0.62rem;
@@ -1426,21 +1427,21 @@
     position: absolute;
     border-radius: 4px;
     overflow: hidden;
-    box-shadow: inset 0 0 0 1px rgba(220, 174, 118, 0.2);
-    transition:
-      box-shadow 700ms ease,
-      left 620ms var(--ease-out),
-      top 620ms var(--ease-out),
-      width 620ms var(--ease-out),
-      height 620ms var(--ease-out);
+    background: radial-gradient(80% 80% at 50% 50%, rgba(220, 174, 118, 0.11), rgba(220, 174, 118, 0.02) 70%, transparent 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(220, 174, 118, 0.55),
+      inset 0 0 26px rgba(220, 174, 118, 0.18),
+      0 0 22px rgba(220, 174, 118, 0.16);
+    transition: box-shadow 700ms ease;
   }
+  /* No picture behind the pieces: only the gold frame shows where the
+     finished picture will sit. The photo fades in when the puzzle is done. */
   #puzzle-target img {
     display: block;
     width: 100%;
     height: 100%;
-    opacity: 0.2;
-    filter: grayscale(0.35) saturate(0.75) brightness(1.3);
-    transition: opacity 900ms ease, filter 900ms ease;
+    opacity: 0;
+    transition: opacity 900ms ease;
   }
   #puzzle-pieces { position: absolute; inset: 0; }
   .pz-piece {
@@ -1512,16 +1513,19 @@
       0 24px 70px -26px rgba(0, 0, 0, 0.9),
       0 0 80px rgba(220, 174, 118, 0.24);
   }
-  #puzzle.is-solved #puzzle-target img { opacity: 1; filter: none; }
+  #puzzle.is-solved #puzzle-target img { opacity: 1; }
   #puzzle.is-solved .pz-piece { opacity: 0; transition: opacity 620ms ease; }
   #puzzle-finish {
     position: absolute;
+    z-index: 9500;
     right: 0;
     bottom: 0;
     left: 0;
     display: grid;
     gap: 0.5rem;
     justify-items: center;
+    max-height: 70%;
+    overflow-y: auto;
     padding: 1.2rem 1.2rem calc(1rem + var(--safe-bottom));
     text-align: center;
     background: linear-gradient(180deg, rgba(9, 5, 10, 0) 0%, rgba(9, 5, 10, 0.82) 40%, rgba(7, 4, 9, 0.95) 100%);
@@ -1530,9 +1534,14 @@
     pointer-events: none;
     transition:
       opacity 700ms ease 240ms,
-      transform 700ms var(--ease-out) 240ms,
-      top 620ms var(--ease-out);
+      transform 700ms var(--ease-out) 240ms;
   }
+  #puzzle.is-solved .puzzle-note,
+  #puzzle.is-solved .puzzle-bar {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .puzzle-note, .puzzle-bar { transition: opacity 400ms ease; }
   #puzzle-finish[hidden] { display: none; }
   #puzzle.is-solved #puzzle-finish {
     opacity: 1;
@@ -1930,14 +1939,14 @@
       <div id="puzzle-board">
         <div id="puzzle-target" aria-hidden="true"></div>
         <div id="puzzle-pieces"></div>
-        <div id="puzzle-finish" hidden>
-          <p class="puzzle-kicker">Ολοκληρώθηκε</p>
-          <h3>Μπράβο, Μπέσα.</h3>
-          <p>Κομμάτι με κομμάτι, ολόκληρη η εικόνα. Όπως κι εμείς.</p>
-          <button id="puzzle-again" class="puzzle-again" type="button">Ξαναπαίξε</button>
-          <a id="puzzle-save" class="puzzle-back" href="assets/puzzle.jpg" download="εμείς.jpg">Κράτα την εικόνα μας</a>
-          <button id="puzzle-back" class="puzzle-back" type="button">Πίσω στον κήπο</button>
-        </div>
+      </div>
+      <div id="puzzle-finish" hidden>
+        <p class="puzzle-kicker">Ολοκληρώθηκε</p>
+        <h3>Μπράβο, Μπέσα.</h3>
+        <p>Κομμάτι με κομμάτι, ολόκληρη η εικόνα. Όπως κι εμείς.</p>
+        <button id="puzzle-again" class="puzzle-again" type="button">Ξαναπαίξε</button>
+        <a id="puzzle-save" class="puzzle-back" href="assets/puzzle.jpg" download="εμείς.jpg">Κράτα την εικόνα μας</a>
+        <button id="puzzle-back" class="puzzle-back" type="button">Πίσω στον κήπο</button>
       </div>
       <footer class="puzzle-bar">
         <p id="puzzle-count" class="puzzle-count" role="status" aria-live="polite">0 από 24 κομμάτια</p>
@@ -5093,8 +5102,9 @@ function layoutPuzzle() {
   if (rect.width < 60 || rect.height < 60 || !jigsaw.photo) return false;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const aspect = jigsaw.aspect || 1.5;
-  // When the picture is finished, the room at the bottom is for the last words.
-  const reserve = jigsaw.solved ? Math.min(rect.height * 0.42, 300) : 0;
+  // The room at the bottom is always kept for the finishing card, so the
+  // picture stays in exactly the same place when the puzzle is completed.
+  const reserve = Math.min(rect.height * 0.42, 300);
   const maxW = rect.width - 16;
   const maxH = rect.height - 16 - reserve;
   let tw = Math.min(maxW * 0.92, maxH * 0.86 * aspect);
@@ -5120,10 +5130,8 @@ function layoutPuzzle() {
   puzzleTargetEl.style.width = tw.toFixed(2) + 'px';
   puzzleTargetEl.style.height = th.toFixed(2) + 'px';
 
-  // The finishing card sits right under the picture, so the picture stays whole.
-  const cardTop = jigsaw.targetY + th + 14;
-  puzzleFinishEl.style.bottom = 'auto';
-  puzzleFinishEl.style.top = Math.min(cardTop, Math.max(0, rect.height - 262)).toFixed(2) + 'px';
+  // The finishing card is an overlay at the bottom of the dialog now, so
+  // nothing here has to move for it.
 
   const fit = document.createElement('canvas');
   fit.width = Math.max(1, Math.round(tw * dpr));
@@ -5250,8 +5258,14 @@ function lockPiece(el, quiet) {
   if (jigsaw.placed >= PUZZLE_TOTAL) finishPuzzle();
 }
 
+// How close a piece must be to its place before it locks: a small, exact
+// distance so a piece only snaps when it is really in its spot.
 function snapReach() {
-  return Math.max(18, Math.min(jigsaw.cellW, jigsaw.cellH) * 0.36);
+  return Math.max(8, Math.min(14, Math.min(jigsaw.cellW, jigsaw.cellH) * 0.2));
+}
+// The gold glow starts earlier than the snap, as a hint that the slot is near.
+function nearReach() {
+  return Math.max(20, Math.min(jigsaw.cellW, jigsaw.cellH) * 0.5);
 }
 
 // One shared place for "where is the piece": the board's position is
@@ -5260,11 +5274,13 @@ function snapReach() {
 // her finger, at the point she grabbed it — no floating offset, which
 // put the piece 64px from where she aimed and outside snap range.
 function applyDragPosition(drag, clientX, clientY) {
-  const x = clientX - drag.boardX - drag.grabX;
-  const y = clientY - drag.boardY - drag.grabY;
+  const pad = jigsaw.clipPad;
+  // Keep the piece inside the board, so a fast drag to the edge cannot lose it.
+  const x = Math.max(-pad, Math.min(jigsaw.boardW - jigsaw.cellW - pad, clientX - drag.boardX - drag.grabX));
+  const y = Math.max(-pad, Math.min(jigsaw.boardH - jigsaw.cellH - pad, clientY - drag.boardY - drag.grabY));
   setPiece(drag.el, x, y);
   const home = pieceHome(drag.el);
-  const near = Math.hypot(x - home.x, y - home.y) <= snapReach() * 1.7;
+  const near = Math.hypot(x - home.x, y - home.y) <= nearReach();
   if (near !== drag.near) {
     drag.near = near;
     drag.el.classList.toggle('is-near', near);
@@ -5285,7 +5301,7 @@ function pieceAtPoint(clientX, clientY, boardRect) {
     return dz || (jigsaw.pieces.indexOf(b) - jigsaw.pieces.indexOf(a));
   });
   for (const el of frontToBack) {
-    if (!el._pzPath) continue;
+    if (!el._pzPath || el.classList.contains('is-locked')) continue;
     hitCtx.setTransform(1, 0, 0, 1, 0, 0);
     const localX = px - parseFloat(el.dataset.x) - jigsaw.clipPad;
     const localY = py - parseFloat(el.dataset.y) - jigsaw.clipPad;
@@ -5389,8 +5405,8 @@ function finishPuzzle() {
   puzzleFinishEl.hidden = false;
   puzzleDialogEl.classList.add('is-solved');
   window.setTimeout(() => {
-    // The picture steps up and the card settles under it.
-    layoutPuzzle();
+    // The picture stays exactly where the pieces were; only the card and
+    // the hearts come in.
     spawnPuzzleHearts();
     const rect = puzzleBoardEl.getBoundingClientRect();
     spawnHeartBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.42);
@@ -5421,7 +5437,27 @@ function openPuzzle() {
         modalOpen = true;
         puzzleDialogEl.showModal();
       }
-      if (jigsaw.pieces.length) { puzzleDialogEl.focus({ preventScroll: true }); return; }
+      if (jigsaw.pieces.length) {
+        // Reopen: rebuild only if the screen changed while the puzzle was closed.
+        const rect = puzzleBoardEl.getBoundingClientRect();
+        if (Math.abs(rect.width - jigsaw.boardW) > 1 || Math.abs(rect.height - jigsaw.boardH) > 1) {
+          const wasSolved = jigsaw.solved;
+          const lockedKeys = jigsaw.pieces
+            .filter(el => el.classList.contains('is-locked'))
+            .map(el => el.dataset.row + ',' + el.dataset.col);
+          if (layoutPuzzle()) {
+            buildPieces();
+            if (wasSolved) showSolved(true);
+            else lockedKeys.forEach(key => {
+              const [r, c] = key.split(',');
+              const el = jigsaw.pieces.find(p => p.dataset.row === r && p.dataset.col === c);
+              if (el) lockPiece(el, true);
+            });
+          }
+        }
+        puzzleDialogEl.focus({ preventScroll: true });
+        return;
+      }
       window.requestAnimationFrame(() => {
         if (savedPlace && savedPlace.puzzle === true) jigsaw.solved = true;
         if (!layoutPuzzle()) return;
