@@ -25,7 +25,7 @@ Inferred: Besa opens a shared link or locally hosted page in mobile Safari and e
 ## Capabilities and Constraints
 
 - The project is a standalone HTML/CSS/JavaScript website with no application framework.
-- Existing point-line botanical artwork lives in `botanical-point-lines.html`; the Besa gift is a separate page.
+- The published repo contains only the Besa gift: `besa-garden.html`.
 - The gift should remain usable as a static page, fit phone screens, and avoid autoplay audio.
 - The exact iPhone model, preferred flower, shared memories, inside jokes, photos, and final letter wording are not confirmed.
 
@@ -37,7 +37,6 @@ Inferred: Besa opens a shared link or locally hosted page in mobile Safari and e
 
 ## Evidence on Hand
 
-- Existing generated flower artwork: `botanical-point-lines.html`.
 - No personal photographs, shared-memory details, or approved handwritten letter copy have been provided.
 
 ## Product Principles

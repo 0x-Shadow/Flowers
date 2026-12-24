@@ -1,51 +1,35 @@
-# 🌸 3D Botanical Flowers (From My Instagram Reels!)
+# 💌 Για την Μπέσα — the garden gift
 
 Hey! If you came here from my Instagram (**[@ahnaf.one1](https://www.instagram.com/toha.did)**), welcome! 🤍
 
-Even if you have **never written a single line of code in your life**, you can run this on your own laptop in 2 minutes. Just follow the 3 easy steps below!
+The gift for Besa: `besa-garden.html`. A standalone HTML/CSS/JS page — no framework, no build step.
 
 ---
 
-## ✨ How to Run It on Your Computer
+## ✨ How to Run It
 
-### 1. Get VS Code & Live Server (Free)
-* Download and install **[VS Code](https://code.visualstudio.com/)** (it's a free app where people view and run code).
-* Open VS Code, click the **4 squares icon** on the far-left sidebar (Extensions), type **`Live Server`**, and click **Install**.
-  > *Why do we need this?* 3D browser graphics need a quick local preview server to run smoothly—Live Server does that for you in one click.
+The page is static. Just open `besa-garden.html` in a browser, or serve the folder over HTTP (the song and the home-screen install need a real web address).
 
-### 2. Copy & Paste the Flower Code
-* Make a new folder on your Desktop and call it `flowers`.
-* In VS Code, click **File → Open Folder** and pick that `flowers` folder.
-* Click the **New File** icon on the left sidebar and name it `index.html`.
-* Open **`botanical-point-lines.html`** here on GitHub, click the **Copy raw file** button (the little overlapping squares icon at the top-right of the code box), and paste it into your empty `index.html` file.
-* Press **`Ctrl + S`** (or **`Cmd + S`** on Mac) to save it.
+* **On phone (iPhone):** share the GitHub Pages link, then tap **Share → Add to Home Screen** for the fullscreen install (manifest at `manifest.webmanifest`, icons in `assets/icons/`).
+* **On desktop:** any static file server works.
 
-### 3. Open It in Your Browser
-* Look at the very bottom-right corner of VS Code and click **`Go Live`**.
-* Your browser will pop open automatically and bloom the flowers right on your screen!
+## 📖 The story
 
----
+Seven chapters scroll past a live bloom (tap flowers, drag/pinch, move, space to pause), then the letter opens, and the last step is a 24-piece jigsaw of her photo.
 
-## 🎮 How to Play With It
-* **Change flowers:** Click the buttons at the bottom, press your **Left / Right arrow keys**, or press **`1` to `7`** on your keyboard.
-* **Move around:** Move your mouse (or drag with one finger on your phone).
-* **Zoom in & out:** Scroll your mouse wheel (or pinch with two fingers).
-* **Freeze / unfreeze the wind:** Press **`Spacebar`**.
+## 🎮 Playing
 
-# Flowers
+* **Change flowers:** tap a flower or use **arrow keys / number keys 1–7** / swipe to the next chapter.
+* **Move around:** drag or pinch, scroll for parallax.
+* **Freeze motion:** Spacebar.
+* **Puzzle:** drag each piece exactly over its slot — it locks, glows, and vibrates (Android); the letter and puzzle stop the garden animation underneath them.
 
----
+## 🗂 Files
 
-## 💌 The garden for Μπέσα (`besa-garden.html`)
+* `besa-garden.html` — the whole gift.
+* `assets/puzzle.jpg` — her photo (the puzzle).
+* `assets/theme.mp3` — the music (starts at the song's 1:04 moment).
+* `assets/fonts/GFSDidot-Regular.woff2` — the display font (Greek subset).
+* `assets/icons/` — home-screen icons (cropped from her photo).
 
-Two files are yours to add:
-
-* **Her photo:** save it as `assets/puzzle.jpg`. Any size and any shape work.
-  The last puzzle of the story uses it. If the file is missing, the garden's own
-  picture is used, so the page always works.
-* **The song:** save it as `assets/theme.mp3`. The music starts at **1:04** and
-  fades in over four seconds. If the file is missing, a quiet piano piece plays
-  instead.
-
-The page needs a normal web address (for example GitHub Pages) for the song,
-because the browser must be able to jump inside the audio file.
+Design and product notes: `DESIGN.md`, `PRODUCT.md`.

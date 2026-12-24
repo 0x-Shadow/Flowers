@@ -55,14 +55,15 @@ colors; extend the token block instead.
 ## Layout and interaction
 
 - Design for a 320px minimum and an iPhone-sized viewport first (390×844 is the
-  reference): flower above, paper sheet below, navigation inside the bottom
-  thumb zone.
+  reference): flower above, sheet below. The chapter navigation capsule has
+  been removed: chapters move by swipe/scroll, the arrow keys, and number keys
+  1–7.
 - Chapters are full-height scroll-snap sections; the sheet sits at the bottom on
   phones and becomes a floating card on the left at 48em and wider, with the
   flower shifted right.
 - Every control is keyboard-operable, visibly focused, and at least 44 CSS
-  pixels. Chapter changes work by swipe/scroll, the arrow buttons, arrow keys,
-  and number keys 1–7.
+  pixels. Chapter changes work by swipe/scroll, the arrow keys, and number keys
+  1–7.
 - The intro is a real readiness gate: it announces preparation, enables entry
   only when the first flower exists, slides up as a curtain on entry, and offers
   recovery if generation fails. It never fakes progress.
@@ -113,9 +114,11 @@ the signature unnamed ("always, yours") unless the creator supplies a name.
 
 ## Assets
 
-- Display face: `assets/fonts/GFSDidot-Regular.ttf` (SIL Open Font License;
-  license at `assets/fonts/OFL.txt`).
-- `assets/cat.jpg` is a retired asset: the kitten medallion was removed and the
-  image is no longer referenced.
+- Display face: `assets/fonts/GFSDidot-Regular.woff2`, a Greek+Latin subset of
+  GFS Didot (27 KB; SIL Open Font License at `assets/fonts/OFL.txt`).
+- `assets/puzzle.jpg` is her photograph, cut into the final puzzle; the
+  home-screen icons in `assets/icons/` are a square crop of the same photo.
+- `assets/theme.mp3` is trimmed to begin at the song's 1:04 moment and loops
+  from the top.
 - Flower artwork is generated locally by the WebGL renderer in
   `besa-garden.html`; no remote images, fonts, or scripts are loaded.

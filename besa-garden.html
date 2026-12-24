@@ -7,6 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Μπέσα">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
 <meta name="description" content="Ένας μικρός κήπος στο σούρουπο, φτιαγμένος για την Μπέσα.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Για την Μπέσα">
@@ -25,13 +28,13 @@
 <meta name="twitter:title" content="Για την Μπέσα">
 <meta name="twitter:description" content="Ένας μικρός κήπος στο σούρουπο, φτιαγμένος για εσένα.">
 <meta name="twitter:image" content="https://0x-shadow.github.io/Flowers/assets/og-cover.jpg">
-<link rel="preload" href="assets/fonts/GFSDidot-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/fonts/GFSDidot-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23140d13'/%3E%3Cg fill='none' stroke='%23dcae76' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M32 50V34'/%3E%3Cpath d='M32 26c-7-6-7-13 0-18 7 5 7 12 0 18Z'/%3E%3Cpath d='M31 34c-8-2-14-8-15-15 8 1 14 6 15 15Z'/%3E%3Cpath d='M33 34c8-2 14-8 15-15-8 1-14 6-15 15Z'/%3E%3C/g%3E%3C/svg%3E">
 <title>Για την Μπέσα</title>
 <style>
   @font-face {
     font-family: "GFS Didot";
-    src: url("assets/fonts/GFSDidot-Regular.ttf") format("truetype");
+    src: url("assets/fonts/GFSDidot-Regular.woff2") format("woff2");
     font-style: normal;
     font-weight: 400;
     font-display: swap;
@@ -541,76 +544,6 @@
   .secret-cta[hidden] { display: none; }
   .chapter--finale .secret-cta { background: transparent; color: var(--gold); box-shadow: none; }
 
-  /* ---------- Bottom navigation ---------- */
-  #nav {
-    position: fixed;
-    z-index: 30;
-    right: 0;
-    bottom: calc(var(--safe-bottom) + 0.7rem);
-    left: 0;
-    display: flex;
-    justify-content: center;
-    padding: 0 0.9rem;
-    pointer-events: none;
-  }
-  .nav-inner {
-    display: flex;
-    align-items: center;
-    gap: 0.18rem;
-    padding: 0.28rem 0.34rem;
-    border: 1px solid rgba(251, 241, 230, 0.16);
-    border-radius: 999px;
-    background: rgba(17, 10, 16, 0.74);
-    -webkit-backdrop-filter: blur(16px) saturate(1.5);
-    backdrop-filter: blur(16px) saturate(1.5);
-    box-shadow: 0 16px 34px -18px rgba(0, 0, 0, 0.85);
-    pointer-events: auto;
-  }
-  .nav-btn {
-    display: grid;
-    width: 44px;
-    height: 44px;
-    place-items: center;
-    border-radius: 50%;
-    color: var(--cream-soft);
-    transition: background 200ms ease, color 200ms ease, transform 140ms ease, opacity 200ms ease;
-  }
-  .nav-btn:hover { background: rgba(251, 241, 230, 0.1); color: var(--cream); }
-  .nav-btn:active { transform: scale(0.93); }
-  .nav-btn[disabled] { opacity: 0.26; }
-  .nav-btn svg { width: 16px; height: 16px; }
-  #ticks {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 44px;
-    padding: 0 0.15rem;
-  }
-  /* Each tick is a real button: a thumb-friendly target around a small mark. */
-  .tick {
-    position: relative;
-    display: grid;
-    width: 26px;
-    height: 44px;
-    flex: 0 1 auto;
-    place-items: center;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--cream-soft);
-    transition: transform 140ms ease;
-  }
-  .tick::before {
-    content: "";
-    width: 4px;
-    height: 12px;
-    border-radius: 2px;
-    background: rgba(251, 241, 230, 0.24);
-    transition: background 500ms ease, height 500ms var(--ease-out);
-  }
-  .tick:active { transform: scale(0.9); }
-  .tick.is-past::before { background: rgba(251, 241, 230, 0.5); }
-  .tick.is-current::before { height: 21px; background: var(--gold); }
-
   /* ---------- Letter ---------- */
   #letter {
     position: fixed;
@@ -856,19 +789,6 @@
     padding: 0.85rem 1.6rem calc(1.4rem + var(--safe-bottom));
     background: linear-gradient(180deg, rgba(243, 227, 209, 0) 0%, rgba(242, 225, 206, 0.94) 46%, #f0dfcd 100%);
   }
-  .paper-save {
-    min-height: 48px;
-    padding: 0 1.3rem;
-    border: 1px solid rgba(161, 113, 60, 0.5);
-    border-radius: 999px;
-    background: rgba(253, 246, 238, 0.55);
-    color: var(--gold-deep);
-    font: 700 0.64rem/1 var(--ui);
-    letter-spacing: 0.17em;
-    text-transform: uppercase;
-    transition: background 200ms ease, transform 160ms ease;
-  }
-  .paper-save:hover { background: #fffaf3; }
   /* The keepsake link sits at the end of the letter, where she will find it. */
   .letter-keep {
     display: flex;
@@ -934,7 +854,6 @@
   }
   .letter-more:hover svg { transform: translateX(3px); }
   .letter-more:active { transform: translateY(1px); }
-  .paper-save:active { transform: translateY(1px); }
   .paper-close {
     min-height: 48px;
     padding: 0 1.6rem;
@@ -1196,13 +1115,6 @@
     .ghost { font-size: clamp(7rem, 9vw, 9rem); top: -1.6rem; right: 0.8rem; }
     .sheet h2 { font-size: clamp(2.5rem, 3.4vw, 3.3rem); }
     .sheet .body { font-size: clamp(1.02rem, 1.15vw, 1.12rem); }
-    #nav {
-      right: max(2rem, var(--safe-right));
-      bottom: max(1.4rem, calc(var(--safe-bottom) + 1rem));
-      left: auto;
-      justify-content: flex-end;
-      padding: 0;
-    }
     #stage-status { top: calc(var(--safe-top) + 5rem); }
   }
 
@@ -1331,7 +1243,6 @@
   /* Narrow phones: the two keepsake buttons stay on one line each. */
   @media (max-width: 26em) {
     .paper-bar { gap: 0.5rem; padding: 0.75rem 1.1rem calc(1.15rem + var(--safe-bottom)); }
-    .paper-save { padding: 0 1rem; font-size: 0.58rem; letter-spacing: 0.12em; }
     .paper-close { padding: 0 1.2rem; font-size: 0.6rem; letter-spacing: 0.14em; }
   }
 
@@ -1398,9 +1309,9 @@
     overflow: hidden;
   }
   #puzzle::backdrop {
+    /* No backdrop blur here: blurring the whole screen on every drag frame
+       is the fastest way to make a phone jigsaw feel laggy. */
     background: radial-gradient(120% 95% at 50% -8%, rgba(64, 33, 47, 0.94) 0%, rgba(13, 8, 13, 0.97) 60%, #060409 100%);
-    -webkit-backdrop-filter: blur(14px) saturate(1.1);
-    backdrop-filter: blur(14px) saturate(1.1);
   }
   .puzzle-shell {
     display: grid;
@@ -1483,6 +1394,9 @@
     min-height: 0;
     animation: puzzle-in 900ms var(--ease-out) 80ms both;
   }
+  #puzzle-board {
+    touch-action: none; /* touches belong to the piece being dragged, not to scrolling */
+  }
   #puzzle-board,
   #puzzle-tray {
     position: relative;
@@ -1524,8 +1438,8 @@
     display: block;
     width: 100%;
     height: 100%;
-    opacity: 0.13;
-    filter: grayscale(0.5) saturate(0.5) brightness(1.4);
+    opacity: 0.2;
+    filter: grayscale(0.35) saturate(0.75) brightness(1.3);
     transition: opacity 900ms ease, filter 900ms ease;
   }
   #puzzle-pieces { position: absolute; inset: 0; }
@@ -1533,14 +1447,14 @@
     position: absolute;
     top: 0;
     left: 0;
-    transform-origin: 0 0;
+    transform-origin: center;
     cursor: grab;
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
     will-change: transform;
-    filter: drop-shadow(0 7px 10px rgba(0, 0, 0, 0.5));
-    transition: filter 180ms ease;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+    transition: filter 180ms ease, scale 180ms ease;
   }
   .pz-piece canvas {
     display: block;
@@ -1550,10 +1464,40 @@
   .pz-piece.is-drag {
     z-index: 9000 !important;
     cursor: grabbing;
-    filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.62));
-    transition: none;
+    scale: 1.07;
+    filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.62));
+    /* Transform itself must stay untransitioned while dragging, or the
+       piece trails behind the finger and feels laggy. */
+    transition: filter 120ms ease, scale 160ms ease;
+  }
+  .pz-piece.is-near {
+    filter:
+      drop-shadow(0 10px 14px rgba(0, 0, 0, 0.55))
+      drop-shadow(0 0 9px rgba(220, 174, 118, 0.9));
   }
   .pz-piece.is-snapping { transition: transform 200ms var(--ease-out); }
+  .pz-piece.is-snapping canvas { animation: pz-pop 230ms var(--ease-out); }
+  /* The completion burst lives inside the dialog: hearts drawn on the
+     garden canvas behind the modal would never be seen. */
+  .pz-heart {
+    position: absolute;
+    z-index: 9500;
+    width: 22px;
+    height: 22px;
+    pointer-events: none;
+    animation: pz-heart-rise 1.7s var(--ease-out) forwards;
+  }
+  .pz-heart svg { display: block; width: 100%; height: 100%; }
+  @keyframes pz-heart-rise {
+    0% { transform: translate(0, 0) scale(0.4) rotate(0deg); opacity: 0; }
+    14% { opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(1) rotate(var(--rot)); opacity: 0; }
+  }
+  @keyframes pz-pop {
+    0% { scale: 1.14; }
+    55% { scale: 0.97; }
+    100% { scale: 1; }
+  }
   .pz-piece.is-locked {
     pointer-events: none;
     cursor: default;
@@ -1623,6 +1567,8 @@
   .puzzle-again:hover { filter: brightness(1.06); }
   .puzzle-again:active { transform: translateY(1px); }
   .puzzle-back {
+    display: inline-flex;
+    align-items: center;
     min-height: 44px;
     padding: 0 1rem;
     color: var(--cream-faint);
@@ -1913,20 +1859,6 @@
     </section>
   </div>
 
-  <nav id="nav" aria-label="Πλοήγηση στα κεφάλαια">
-    <div class="nav-inner">
-      <button id="previous-chapter" class="nav-btn" type="button" aria-label="Προηγούμενο κεφάλαιο">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <div id="ticks" aria-label="Πρόοδος κεφαλαίων">
-        <button class="tick is-current" type="button" aria-label="Κεφάλαιο 1: Κρίνος" aria-current="true"></button><button class="tick" type="button" aria-label="Κεφάλαιο 2: Τριαντάφυλλο κήπου"></button><button class="tick" type="button" aria-label="Κεφάλαιο 3: Κρίνος αράχνη"></button><button class="tick" type="button" aria-label="Κεφάλαιο 4: Ηλίανθος"></button><button class="tick" type="button" aria-label="Κεφάλαιο 5: Λεβάντα"></button><button class="tick" type="button" aria-label="Κεφάλαιο 6: Ορτανσία"></button><button class="tick" type="button" aria-label="Κεφάλαιο 7: Το μπουκέτο σου"></button>
-      </div>
-      <button id="next-chapter" class="nav-btn" type="button" aria-label="Επόμενο κεφάλαιο">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-    </div>
-  </nav>
-
   <section id="bloom-info" class="sr-only" aria-labelledby="badge">
     <h2 id="badge">Κρίνος</h2>
     <p id="note-preview">Εκεί που ξεκίνησαν όλα.</p>
@@ -1963,10 +1895,6 @@
           <p class="signature">Πάντα δικός σου.</p>
         </div>
         <p class="ps rise" style="--ld:1140ms"><b>Υ.Γ.</b>Αυτός ο κήπος θα είναι πάντα δικός σου.</p>
-        <button id="print-letter" class="letter-keep rise" style="--ld:1170ms" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 18.5h15"/></svg>
-          Κράτησε το γράμμα σε PDF
-        </button>
         <div class="letter-more-wrap rise" style="--ld:1230ms">
           <button id="letter-more" class="letter-more" type="button">
             <span class="letter-more-kicker">Στο τέλος του γράμματος</span>
@@ -1981,7 +1909,6 @@
         </svg>
       </div>
       <div class="paper-bar">
-        <button id="save-flower" class="paper-save" type="button">Κράτησε ένα κομμάτι του κήπου</button>
         <button class="paper-close" type="button" data-close-letter>Θα το κρατήσω</button>
       </div>
     </article>
@@ -1997,7 +1924,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
         </button>
       </header>
-      <p id="puzzle-note" class="puzzle-note">Σύρε κάθε κομμάτι πάνω στην εικόνα. Όταν πλησιάσει τη θέση του, κουμπώνει μόνο του.</p>
+      <p id="puzzle-note" class="puzzle-note">Σύρε κάθε κομμάτι ακριβώς με το δάχτυλό σου. Όταν πλησιάσει τη θέση του, λάμπει και κουμπώνει μόνο του.</p>
       <div id="puzzle-board">
         <div id="puzzle-target" aria-hidden="true"></div>
         <div id="puzzle-pieces"></div>
@@ -2006,6 +1933,7 @@
           <h3>Μπράβο, Μπέσα.</h3>
           <p>Κομμάτι με κομμάτι, ολόκληρη η εικόνα. Όπως κι εμείς.</p>
           <button id="puzzle-again" class="puzzle-again" type="button">Ξαναπαίξε</button>
+          <a id="puzzle-save" class="puzzle-back" href="assets/puzzle.jpg" download="εμείς.jpg">Κράτα την εικόνα μας</a>
           <button id="puzzle-back" class="puzzle-back" type="button">Πίσω στον κήπο</button>
         </div>
       </div>
@@ -3511,10 +3439,6 @@ const glowEl = document.getElementById('glow');
 const storyEl = document.getElementById('story');
 const topbarEl = document.getElementById('topbar');
 const chapters = Array.from(document.querySelectorAll('.chapter'));
-const ticks = Array.from(document.querySelectorAll('#ticks .tick'));
-const ticksEl = document.getElementById('ticks');
-const prevButton = document.getElementById('previous-chapter');
-const nextButton = document.getElementById('next-chapter');
 const introDialogEl = document.getElementById('intro');
 const introTitleEl = document.getElementById('intro-title');
 const introStatusEl = document.getElementById('intro-status');
@@ -3530,8 +3454,6 @@ const captionEl = document.getElementById('flower-caption');
 const captionNameEl = document.getElementById('caption-name');
 const captionNoteEl = document.getElementById('caption-note');
 const secretTulipBtn = document.getElementById('secret-tulip');
-const saveFlowerBtn = document.getElementById('save-flower');
-const printLetterBtn = document.getElementById('print-letter');
 const soundToggleEl = document.getElementById('sound');
 const resumeGardenEl = document.getElementById('resume-garden');
 const introLedeEl = document.getElementById('intro-lede');
@@ -3555,6 +3477,9 @@ let currentFlower = 'lily';
 let gardenReady = false;
 let entered = false;
 let paused = true;
+// While the letter or the puzzle covers the garden, the WebGL loop behind
+// them is pure waste on a phone: it competes with the drag for the GPU.
+let modalOpen = false;
 let drift = 0;
 let driftTarget = 0;
 let stageStatusTimer;
@@ -3879,17 +3804,6 @@ for (const heading of document.querySelectorAll('[data-split]')) {
   });
 }
 
-function updateNav() {
-  ticks.forEach((tick, index) => {
-    tick.classList.toggle('is-current', index === activeChapterIndex);
-    tick.classList.toggle('is-past', index < activeChapterIndex);
-    if (index === activeChapterIndex) tick.setAttribute('aria-current', 'true');
-    else tick.removeAttribute('aria-current');
-  });
-  prevButton.disabled = activeChapterIndex === 0;
-  nextButton.disabled = activeChapterIndex === chapters.length - 1;
-}
-
 function showChapter(index) {
   const target = Math.max(0, Math.min(chapters.length - 1, index));
   // Neighbouring chapters glide; long jumps land instantly instead of
@@ -3911,7 +3825,6 @@ function activateChapter(index) {
     item.setAttribute('aria-hidden', String(i !== index));
     item.inert = i !== index;
   });
-  updateNav();
   updateDriftTarget();
   measureStage();
   rememberPlace({ chapter: index });
@@ -3958,12 +3871,6 @@ storyEl.addEventListener('scroll', () => {
   updateDriftTarget();
   if (!paused) requestRender();
 }, { passive: true });
-
-prevButton.addEventListener('click', () => showChapter(activeChapterIndex - 1));
-nextButton.addEventListener('click', () => showChapter(activeChapterIndex + 1));
-ticks.forEach((tick, index) => {
-  tick.addEventListener('click', () => showChapter(index));
-});
 
 // Touching the flower makes it bloom again. A tap is told apart from a swipe
 // by distance and duration, so scrolling a chapter never triggers it. Each
@@ -4059,11 +3966,12 @@ let nextBarTime = 0;
 let barIndex = 0;
 let soundOn = false;
 
-// The garden's theme. Put the audio file you want at assets/theme.mp3 and it
-// starts at THEME_FROM, so the music she hears is that song from that moment.
-// If the file is not there, the browser plays the quiet piece written below.
+// The garden's theme. Put the audio file you want at assets/theme.mp3.
+// The shipped file is trimmed to start at the song's 1:04 moment, so it
+// plays from the top and loops back to the top. If the file is not there,
+// the browser plays the quiet piece written below.
 const THEME_SRC = 'assets/theme.mp3';
-const THEME_FROM = 64;      // 1:04
+const THEME_FROM = 0;
 const THEME_LEVEL = 0.95;
 let themeEl = null;
 let themeNode = null;
@@ -4261,8 +4169,8 @@ function playTheme() {
     themeGain.gain.setValueAtTime(Math.max(0.0001, themeGain.gain.value), now);
     themeGain.gain.linearRampToValueAtTime(THEME_LEVEL, now + 4);
   };
-  // The first time, the song starts at 1:04. After a pause it goes on from
-  // where it stopped.
+  // The first time, the song starts at the top. After a pause it goes on
+  // from where it stopped.
   if (el.dataset.started) {
     begin();
     return;
@@ -4460,7 +4368,10 @@ updateMotionControl();
 const keepLetterBtn = letterDialogEl.querySelector('.paper-close');
 function openLetter() {
   keepLetterBtn.disabled = false;
-  if (!letterDialogEl.open) letterDialogEl.showModal();
+  if (!letterDialogEl.open) {
+    modalOpen = true;
+    letterDialogEl.showModal();
+  }
 }
 function closeLetter() {
   if (letterDialogEl.open) letterDialogEl.close();
@@ -4505,6 +4416,9 @@ letterDialogEl.addEventListener('click', event => {
   if (event.target === letterDialogEl) closeLetter();
 });
 letterDialogEl.addEventListener('close', () => {
+  modalOpen = false;
+  last = performance.now();
+  requestRender();
   if (entered) openLetterEl.focus({ preventScroll: true });
 });
 
@@ -4515,186 +4429,6 @@ secretTulipBtn.addEventListener('click', () => {
     transitionToFlower('tulip', 1);
     buzz(12);
   }
-});
-
-// "Κράτησε ένα κομμάτι του κήπου": a keepsake card of the bloom she is looking
-// at, drawn from the live stage in the same task so the (non-preserved) WebGL
-// buffer is still valid.
-function saveFlowerSnapshot() {
-  if (saveFlowerBtn.disabled) return;
-  saveFlowerBtn.disabled = true;
-  const originalLabel = saveFlowerBtn.textContent;
-  saveFlowerBtn.textContent = 'Αποθηκεύεται…';
-  try {
-    const savedLast = last;
-    frameLoop(performance.now() + 1000);
-    last = savedLast;
-    try { if (WEBGL_OK && !contextLost) gl.finish(); } catch (error) { /* drawing is queued regardless */ }
-
-    const OUT_W = 1080;
-    const OUT_H = 1350;
-    const ART_H = 980;
-    const out = document.createElement('canvas');
-    out.width = OUT_W;
-    out.height = OUT_H;
-    const ctx = out.getContext('2d');
-    try { ctx.imageSmoothingQuality = 'high'; } catch (error) { /* older canvas */ }
-
-    const sky = ctx.createLinearGradient(0, 0, 0, OUT_H);
-    sky.addColorStop(0, '#1d1119');
-    sky.addColorStop(0.52, '#150e14');
-    sky.addColorStop(1, '#0a060b');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, OUT_W, OUT_H);
-
-    // A warm halo behind the bloom, the same dusk light as the garden.
-    const tint = FLOWER_TINTS[currentFlower] || FLOWER_TINTS.lily;
-    const halo = ctx.createRadialGradient(OUT_W / 2, ART_H * 0.42, 0, OUT_W / 2, ART_H * 0.42, OUT_W * 0.72);
-    halo.addColorStop(0, tint);
-    halo.addColorStop(0.46, 'rgba(120, 70, 92, 0.2)');
-    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.save();
-    ctx.globalAlpha = 0.4;
-    ctx.fillStyle = halo;
-    ctx.fillRect(0, 0, OUT_W, OUT_H);
-    ctx.restore();
-
-    const useFallback = (contextLost || !WEBGL_OK) && fallbackImg && !fallbackImg.hidden && fallbackImg.complete && fallbackImg.naturalWidth;
-    const src = useFallback ? fallbackImg : cv;
-    const srcW = useFallback ? fallbackImg.naturalWidth : cv.width;
-    const srcH = useFallback ? fallbackImg.naturalHeight : cv.height;
-    const k = srcW / W;
-
-    // The card keeps only the part of the stage where the bloom actually is,
-    // found from the drawn pixels: no petal is cut and the flower fills the
-    // frame instead of floating small in empty sky.
-    let crop = { x: 0, y: 0, w: W, h: H };
-    try {
-      const probeW = 140;
-      const probeH = Math.max(1, Math.round((probeW * crop.h) / crop.w));
-      const probe = document.createElement('canvas');
-      probe.width = probeW;
-      probe.height = probeH;
-      const pctx = probe.getContext('2d', { willReadFrequently: true });
-      pctx.drawImage(src, crop.x * k, crop.y * (srcH / H), crop.w * k, crop.h * (srcH / H), 0, 0, probeW, probeH);
-      const pixels = pctx.getImageData(0, 0, probeW, probeH).data;
-      let minX = probeW, maxX = -1, minY = probeH, maxY = -1;
-      for (let y = 0; y < probeH; y++) {
-        for (let x = 0; x < probeW; x++) {
-          if (pixels[(y * probeW + x) * 4 + 3] > 6) {
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
-          }
-        }
-      }
-      if (maxX > minX && maxY > minY) {
-        const padX = probeW * 0.09;
-        const padY = probeH * 0.07;
-        const fx0 = Math.max(0, minX - padX) / probeW;
-        const fx1 = Math.min(probeW, maxX + 1 + padX) / probeW;
-        const fy0 = Math.max(0, minY - padY) / probeH;
-        const fy1 = Math.min(probeH, maxY + 1 + padY) / probeH;
-        crop = {
-          x: crop.x + crop.w * fx0,
-          y: crop.y + crop.h * fy0,
-          w: crop.w * (fx1 - fx0),
-          h: crop.h * (fy1 - fy0)
-        };
-      }
-    } catch (error) { /* keep the geometry box */ }
-
-    const fit = Math.min((OUT_W * 0.9) / crop.w, (ART_H * 0.88) / crop.h);
-    const dw = crop.w * fit;
-    const dh = crop.h * fit;
-    const dx = (OUT_W - dw) / 2;
-    // The stems stand on the words instead of floating in the middle.
-    const dy = ART_H * 0.985 - dh;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, OUT_W, ART_H);
-    ctx.clip();
-    ctx.drawImage(src, crop.x * k, crop.y * (srcH / H), crop.w * k, crop.h * (srcH / H), dx, dy, dw, dh);
-    if (WEBGL_OK && !useFallback) {
-      ctx.drawImage(fx, crop.x * k, crop.y * (srcH / H), crop.w * k, crop.h * (srcH / H), dx, dy, dw, dh);
-    }
-    ctx.restore();
-
-    // The stem melts into the dark under the words.
-    const shade = ctx.createLinearGradient(0, ART_H - 280, 0, ART_H + 70);
-    shade.addColorStop(0, 'rgba(10, 6, 11, 0)');
-    shade.addColorStop(0.72, 'rgba(10, 6, 11, 0.72)');
-    shade.addColorStop(1, 'rgba(10, 6, 11, 0.98)');
-    ctx.fillStyle = shade;
-    ctx.fillRect(0, ART_H - 280, OUT_W, 400);
-
-    // Soft corners, like the vignette on the stage.
-    const vig = ctx.createRadialGradient(OUT_W / 2, OUT_H * 0.42, OUT_W * 0.34, OUT_W / 2, OUT_H * 0.42, OUT_W * 0.92);
-    vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    vig.addColorStop(1, 'rgba(0, 0, 0, 0.46)');
-    ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, OUT_W, OUT_H);
-
-    // The words, centred under the flower.
-    const meta = FLOWER_META[currentFlower];
-    const mid = OUT_W / 2;
-    ctx.textAlign = 'center';
-    try { ctx.letterSpacing = '5px'; } catch (error) { /* older canvas */ }
-    ctx.font = '700 21px "Avenir Next", Avenir, "Segoe UI", sans-serif';
-    ctx.fillStyle = 'rgba(251, 241, 230, 0.6)';
-    ctx.fillText(meta ? meta.label.toUpperCase() : '', mid, 1024);
-
-    try { ctx.letterSpacing = '0px'; } catch (error) { /* older canvas */ }
-    ctx.font = '400 88px "GFS Didot", Georgia, serif';
-    ctx.fillStyle = '#fbf1e6';
-    ctx.fillText('Για την Μπέσα', mid, 1112);
-
-    ctx.fillStyle = 'rgba(220, 174, 118, 0.8)';
-    ctx.fillRect(mid - 66, 1144, 132, 1.6);
-
-    try { ctx.letterSpacing = '6px'; } catch (error) { /* older canvas */ }
-    ctx.font = '700 19px "Avenir Next", Avenir, "Segoe UI", sans-serif';
-    ctx.fillStyle = 'rgba(220, 174, 118, 0.94)';
-    ctx.fillText('ΕΝΑΣ ΚΗΠΟΣ ΣΤΟ ΣΟΥΡΟΥΠΟ', mid, 1188);
-
-    try { ctx.letterSpacing = '0px'; } catch (error) { /* older canvas */ }
-    ctx.font = '400 38px "GFS Didot", Georgia, serif';
-    ctx.fillStyle = 'rgba(251, 241, 230, 0.84)';
-    ctx.fillText('Αυτός ο κήπος θα είναι πάντα δικός σου.', mid, 1262);
-
-    // A thin gold frame, like the letter's inner border.
-    ctx.strokeStyle = 'rgba(220, 174, 118, 0.28)';
-    ctx.lineWidth = 1.4;
-    ctx.strokeRect(34, 34, OUT_W - 68, OUT_H - 68);
-
-    out.toBlob(blob => {
-      saveFlowerBtn.disabled = false;
-      saveFlowerBtn.textContent = originalLabel;
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'gia-tin-mpesa.png';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
-      buzz(14);
-    }, 'image/png');
-  } catch (error) {
-    console.error(error);
-    saveFlowerBtn.disabled = false;
-    saveFlowerBtn.textContent = originalLabel;
-  }
-}
-saveFlowerBtn.addEventListener('click', saveFlowerSnapshot);
-
-// "Αποθήκευσε το γράμμα": the print view holds the sheet alone on white paper,
-// so the browser's own "save as PDF" gives her the letter as a file.
-printLetterBtn.addEventListener('click', () => {
-  playChime([392], 0.08);
-  window.print();
 });
 
 // ============================================================================
@@ -5029,6 +4763,7 @@ function drawGardenEffects(dt) {
 function frameLoop(now) {
   renderScheduled = false;
   if (document.hidden) return;
+  if (modalOpen) { last = now; return; }
   if (now - last < frameInterval) {
     requestRender();
     return;
@@ -5186,9 +4921,11 @@ document.addEventListener('visibilitychange', () => {
 // ============================================================================
 // Her photo: put any picture at assets/puzzle.jpg, in any size and shape.
 // Until it is there, the garden's own picture is used, so the puzzle opens.
-const PUZZLE_COLS = 6;
-const PUZZLE_ROWS = 4;
-const PUZZLE_TOTAL = PUZZLE_COLS * PUZZLE_ROWS;
+// 24 pieces either way; the grid follows the photo's shape (see
+// loadPuzzlePhoto) so a portrait photo does not get tiny, stretched pieces.
+let PUZZLE_COLS = 6;
+let PUZZLE_ROWS = 4;
+const PUZZLE_TOTAL = 24;
 const PUZZLE_PHOTO = 'assets/puzzle.jpg';
 const PUZZLE_SPARE = 'assets/og-cover.jpg';
 
@@ -5240,6 +4977,8 @@ function loadPuzzlePhoto() {
       if (!img) throw new Error('No picture for the puzzle');
       jigsaw.photo = img;
       jigsaw.aspect = img.naturalWidth / img.naturalHeight || 1.5;
+      if (jigsaw.aspect < 1) { PUZZLE_COLS = 4; PUZZLE_ROWS = 6; }
+      else { PUZZLE_COLS = 6; PUZZLE_ROWS = 4; }
       if (!jigsaw.photoEl) {
         jigsaw.photoEl = document.createElement('img');
         jigsaw.photoEl.alt = '';
@@ -5423,15 +5162,17 @@ function buildPieces() {
       el.dataset.col = String(c);
       el.setAttribute('aria-hidden', 'true');
       const canvas = document.createElement('canvas');
-      paintPiece(canvas, r, c, piecePath(r, c));
+      const path = piecePath(r, c);
+      paintPiece(canvas, r, c, path);
+      el._pzPath = path; // remembered for shape-accurate hit testing
       el.appendChild(canvas);
       el.style.width = canvas.style.width;
       el.style.height = canvas.style.height;
       setPiece(el, 0, 0);
-      el.addEventListener('pointerdown', onPieceDown);
-      el.addEventListener('pointermove', onPieceMove);
-      el.addEventListener('pointerup', onPieceUp);
-      el.addEventListener('pointercancel', onPieceUp);
+      // No per-piece pointer handlers: a piece's box is a rectangle full of
+      // transparent corners, so the browser would hand taps to whichever
+      // rectangle is on top, not to the visible piece she is touching.
+      // The board handles pointers itself and hit-tests by jigsaw shape.
       puzzlePiecesEl.appendChild(el);
       jigsaw.pieces.push(el);
     }
@@ -5454,12 +5195,12 @@ function scatterPieces() {
   order.forEach(el => {
     let best = { x: 2, y: 2 };
     let bestScore = Infinity;
-    for (let i = 0; i < 48; i++) {
+    for (let i = 0; i < 96; i++) {
       const x = 2 + Math.random() * spanX;
       const y = 2 + Math.random() * spanY;
       const ox = Math.max(0, Math.min(x + pw, target.x + target.w) - Math.max(x, target.x));
       const oy = Math.max(0, Math.min(y + ph, target.y + target.h) - Math.max(y, target.y));
-      let score = (ox * oy) / (pw * ph) * 5;
+      let score = (ox * oy) / (pw * ph) * 10;
       taken.forEach(s => {
         const sx = Math.max(0, Math.min(x + pw, s.x + pw) - Math.max(x, s.x));
         const sy = Math.max(0, Math.min(y + ph, s.y + ph) - Math.max(y, s.y));
@@ -5487,8 +5228,10 @@ function updatePuzzleProgress() {
 function lockPiece(el, quiet) {
   if (el.classList.contains('is-locked')) return;
   const home = pieceHome(el);
+  el.classList.remove('is-near');
   el.classList.add('is-locked', 'is-snapping');
   el.style.zIndex = String(1000 + jigsaw.placed);
+  void el.offsetWidth; // let the snap transition see the starting position
   setPiece(el, home.x, home.y);
   window.setTimeout(() => el.classList.remove('is-snapping'), 260);
   jigsaw.placed++;
@@ -5497,47 +5240,144 @@ function lockPiece(el, quiet) {
     const ladder = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
     const note = ladder[jigsaw.placed % ladder.length] * (jigsaw.placed > 12 ? 2 : 1);
     playChime([note], 0.07);
-    buzz(8);
+    // A double-tap she can actually feel in her hand (Android and other
+    // Vibration-API phones; iPhone Safari ignores web vibration, where
+    // the pop, the glow and the chime carry the feedback instead).
+    buzz([30, 45, 30]);
   }
   if (jigsaw.placed >= PUZZLE_TOTAL) finishPuzzle();
 }
 
+function snapReach() {
+  return Math.max(18, Math.min(jigsaw.cellW, jigsaw.cellH) * 0.36);
+}
+
+// One shared place for "where is the piece": the board's position is
+// measured once on pickup (not on every pointermove, which forces layout
+// and is what made the drag feel laggy). The piece stays exactly under
+// her finger, at the point she grabbed it — no floating offset, which
+// put the piece 64px from where she aimed and outside snap range.
+function applyDragPosition(drag, clientX, clientY) {
+  const x = clientX - drag.boardX - drag.grabX;
+  const y = clientY - drag.boardY - drag.grabY;
+  setPiece(drag.el, x, y);
+  const home = pieceHome(drag.el);
+  const near = Math.hypot(x - home.x, y - home.y) <= snapReach() * 1.7;
+  if (near !== drag.near) {
+    drag.near = near;
+    drag.el.classList.toggle('is-near', near);
+    if (near) buzz(10); // a tick she can feel as the slot takes hold
+  }
+}
+
+// The topmost piece whose actual jigsaw shape (not its transparent-cornered
+// box) contains the point. This is what makes the piece she is visibly
+// touching the one that moves, even when another piece overlaps it.
+let hitCtx = null;
+function pieceAtPoint(clientX, clientY, boardRect) {
+  if (!hitCtx) hitCtx = document.createElement('canvas').getContext('2d');
+  const px = clientX - boardRect.left;
+  const py = clientY - boardRect.top;
+  const frontToBack = jigsaw.pieces.slice().sort((a, b) => {
+    const dz = (parseInt(b.style.zIndex, 10) || 0) - (parseInt(a.style.zIndex, 10) || 0);
+    return dz || (jigsaw.pieces.indexOf(b) - jigsaw.pieces.indexOf(a));
+  });
+  for (const el of frontToBack) {
+    if (!el._pzPath) continue;
+    hitCtx.setTransform(1, 0, 0, 1, 0, 0);
+    const localX = px - parseFloat(el.dataset.x) - jigsaw.clipPad;
+    const localY = py - parseFloat(el.dataset.y) - jigsaw.clipPad;
+    let inside = false;
+    try {
+      inside = hitCtx.isPointInPath(el._pzPath, localX, localY);
+    } catch (error) {
+      // Older engines without Path2D hit-testing: fall back to the box.
+      inside = localX >= -jigsaw.clipPad && localX <= jigsaw.cellW + jigsaw.clipPad &&
+               localY >= -jigsaw.clipPad && localY <= jigsaw.cellH + jigsaw.clipPad;
+    }
+    if (inside) return el;
+  }
+  return null;
+}
+
 function onPieceDown(event) {
-  const el = event.currentTarget;
-  if (jigsaw.solved || jigsaw.drag || el.classList.contains('is-locked')) return;
-  event.preventDefault();
+  if (jigsaw.solved || jigsaw.drag) return;
   const rect = puzzleBoardEl.getBoundingClientRect();
+  const el = pieceAtPoint(event.clientX, event.clientY, rect);
+  if (!el || el.classList.contains('is-locked')) return;
+  event.preventDefault();
   jigsaw.drag = {
     el,
     id: event.pointerId,
+    boardX: rect.left,
+    boardY: rect.top,
     grabX: event.clientX - rect.left - parseFloat(el.dataset.x),
-    grabY: event.clientY - rect.top - parseFloat(el.dataset.y)
+    grabY: event.clientY - rect.top - parseFloat(el.dataset.y),
+    lastX: event.clientX,
+    lastY: event.clientY,
+    raf: 0,
+    near: false
   };
   el.classList.remove('is-snapping');
   el.classList.add('is-drag');
   el.style.zIndex = '9000';
-  try { el.setPointerCapture(event.pointerId); } catch (error) { /* a mouse drag still works */ }
+  buzz(12); // picked up: strong enough to feel, short enough not to annoy
+  try { puzzleBoardEl.setPointerCapture(event.pointerId); } catch (error) { /* a mouse drag still works */ }
 }
 
 function onPieceMove(event) {
   const drag = jigsaw.drag;
-  if (!drag || drag.el !== event.currentTarget || drag.id !== event.pointerId) return;
-  const rect = puzzleBoardEl.getBoundingClientRect();
-  setPiece(drag.el, event.clientX - rect.left - drag.grabX, event.clientY - rect.top - drag.grabY);
+  if (!drag || drag.id !== event.pointerId) return;
+  drag.lastX = event.clientX;
+  drag.lastY = event.clientY;
+  // Pointer events can fire far faster than the screen refreshes; moving
+  // the piece once per frame keeps it glued to the finger with no wasted
+  // work in between.
+  if (!drag.raf) {
+    drag.raf = window.requestAnimationFrame(() => {
+      drag.raf = 0;
+      if (jigsaw.drag === drag) applyDragPosition(drag, drag.lastX, drag.lastY);
+    });
+  }
 }
 
 function onPieceUp(event) {
   const drag = jigsaw.drag;
-  if (!drag || drag.el !== event.currentTarget) return;
+  if (!drag || drag.id !== event.pointerId) return;
   jigsaw.drag = null;
+  if (drag.raf) window.cancelAnimationFrame(drag.raf);
   const el = drag.el;
+  applyDragPosition(drag, event.clientX, event.clientY);
   el.classList.remove('is-drag');
   const home = pieceHome(el);
   const dx = parseFloat(el.dataset.x) - home.x;
   const dy = parseFloat(el.dataset.y) - home.y;
-  const reach = Math.max(18, Math.min(jigsaw.cellW, jigsaw.cellH) * 0.36);
-  if (Math.hypot(dx, dy) <= reach) lockPiece(el);
-  else el.style.zIndex = String(320 + Math.round(Math.random() * 40));
+  if (Math.hypot(dx, dy) <= snapReach()) lockPiece(el);
+  else {
+    el.classList.remove('is-near');
+    el.style.zIndex = String(320 + Math.round(Math.random() * 40));
+  }
+}
+
+function spawnPuzzleHearts() {
+  if (prefersReducedMotion.matches) return;
+  const cx = jigsaw.targetX + jigsaw.targetW / 2;
+  const cy = jigsaw.targetY + jigsaw.targetH / 2;
+  const colours = ['#dcae76', '#e8a0b4', '#fbf1e6', '#d99aab'];
+  for (let i = 0; i < 16; i++) {
+    const heart = document.createElement('span');
+    heart.className = 'pz-heart';
+    heart.style.left = (cx - 11).toFixed(1) + 'px';
+    heart.style.top = (cy - 11).toFixed(1) + 'px';
+    heart.style.color = colours[i % colours.length];
+    heart.style.setProperty('--tx', (Math.random() * 280 - 140).toFixed(0) + 'px');
+    heart.style.setProperty('--ty', (-40 - Math.random() * 150).toFixed(0) + 'px');
+    heart.style.setProperty('--rot', (Math.random() * 80 - 40).toFixed(0) + 'deg');
+    heart.style.animationDelay = (Math.random() * 0.25).toFixed(2) + 's';
+    heart.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3.2A4.6 4.6 0 0 1 20 10c0 6.1-8 11-8 11Z"/></svg>';
+    puzzleBoardEl.appendChild(heart);
+    window.setTimeout(() => heart.remove(), 2200);
+  }
 }
 
 function finishPuzzle() {
@@ -5549,10 +5389,11 @@ function finishPuzzle() {
   window.setTimeout(() => {
     // The picture steps up and the card settles under it.
     layoutPuzzle();
+    spawnPuzzleHearts();
     const rect = puzzleBoardEl.getBoundingClientRect();
     spawnHeartBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.42);
     playChime([523.25, 659.25, 783.99, 1046.5, 1318.51], 0.11);
-    buzz(18);
+    buzz([40, 60, 40, 60, 70]);
   }, 560);
 }
 
@@ -5574,7 +5415,10 @@ function showSolved(quiet) {
 function openPuzzle() {
   loadPuzzlePhoto()
     .then(() => {
-      if (!puzzleDialogEl.open) puzzleDialogEl.showModal();
+      if (!puzzleDialogEl.open) {
+        modalOpen = true;
+        puzzleDialogEl.showModal();
+      }
       if (jigsaw.pieces.length) { puzzleDialogEl.focus({ preventScroll: true }); return; }
       window.requestAnimationFrame(() => {
         if (savedPlace && savedPlace.puzzle === true) jigsaw.solved = true;
@@ -5630,16 +5474,29 @@ if (puzzleDialogEl) {
   if (againEl) againEl.addEventListener('click', replayPuzzle);
   if (helpEl) helpEl.addEventListener('click', hintPiece);
   if (shuffleEl) shuffleEl.addEventListener('click', shufflePuzzle);
+  // One set of handlers on the board itself; pieceAtPoint() decides which
+  // visible piece a touch belongs to (see onPieceDown).
+  puzzleBoardEl.addEventListener('pointerdown', onPieceDown);
+  puzzleBoardEl.addEventListener('pointermove', onPieceMove);
+  puzzleBoardEl.addEventListener('pointerup', onPieceUp);
+  puzzleBoardEl.addEventListener('pointercancel', onPieceUp);
   puzzleDialogEl.addEventListener('click', event => {
     if (event.target === puzzleDialogEl) puzzleDialogEl.close();
   });
   puzzleDialogEl.addEventListener('close', () => {
-    if (jigsaw.drag) jigsaw.drag = null;
+    if (jigsaw.drag) {
+      if (jigsaw.drag.raf) window.cancelAnimationFrame(jigsaw.drag.raf);
+      jigsaw.drag = null;
+    }
+    modalOpen = false;
+    last = performance.now();
+    requestRender();
     if (entered) openLetterEl.focus({ preventScroll: true });
   });
 }
 
-// A turned phone or a resized window: cut the picture again at the new size.
+// A turned phone or a resized window: cut the picture again at the new
+// size, and keep every piece she has already placed where it belongs.
 let puzzleResizeTimer = 0;
 addEventListener('resize', () => {
   if (!puzzleDialogEl || !puzzleDialogEl.open || !jigsaw.pieces.length) return;
@@ -5647,9 +5504,20 @@ addEventListener('resize', () => {
   puzzleResizeTimer = window.setTimeout(() => {
     if (!puzzleDialogEl.open) return;
     const wasSolved = jigsaw.solved;
+    const lockedKeys = jigsaw.pieces
+      .filter(el => el.classList.contains('is-locked'))
+      .map(el => el.dataset.row + ',' + el.dataset.col);
     if (!layoutPuzzle()) return;
     buildPieces();
-    if (wasSolved) showSolved(true);
+    if (wasSolved) {
+      showSolved(true);
+    } else {
+      lockedKeys.forEach(key => {
+        const [r, c] = key.split(',');
+        const el = jigsaw.pieces.find(p => p.dataset.row === r && p.dataset.col === c);
+        if (el) lockPiece(el, true); // quietly: no chime or buzz for a rebuild
+      });
+    }
   }, 240);
 });
 
@@ -5691,7 +5559,6 @@ prefersReducedMotion.addEventListener('change', event => {
 // 20. BOOT
 // ============================================================================
 chapters.forEach((item, i) => { item.inert = i !== 0; });
-updateNav();
 updateDriftTarget();
 
 try {
