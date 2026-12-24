@@ -1447,7 +1447,9 @@
     position: absolute;
     top: 0;
     left: 0;
-    transform-origin: center;
+    /* Top-left: setPiece/applyDragPosition treat (x,y) as the piece's
+       top-left corner (that's how pieceHome defines slots). */
+    transform-origin: 0 0;
     cursor: grab;
     touch-action: none;
     user-select: none;
